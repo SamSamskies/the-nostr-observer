@@ -41,6 +41,8 @@ other than the person at the keyboard.
 
 ## 2. Prepare the edition
 
+Requires outbound network access to the relay (`wss://search.brainstorm.world` by default); run outside an offline sandbox.
+
 ```bash
 node <absolute-skill>/scripts/observer.mjs prepare
 ```
@@ -142,6 +144,8 @@ note.
   legal names for pseudonymous Nostr users.
 
 ## 4. Finish and deliver
+
+Requires outbound network access when embedding shortlist pictures into `.artifact.html`; run outside an offline sandbox.
 
 ```bash
 node <absolute-skill>/scripts/observer.mjs finish --run <reported-run.json>

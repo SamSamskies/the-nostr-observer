@@ -76,3 +76,14 @@ test('a refused read degrades to absent, not to a crash', async () => {
     assert.deepEqual(facts.writeRelays, [])
   } finally { closeAll(); await relay.close() }
 })
+
+test('an unreachable relay fails loudly instead of reporting no-relay-list', async () => {
+  // A blocked or offline socket must not look like a reader who never
+  // published a NIP-65 kind 10002.
+  try {
+    await assert.rejects(
+      () => gather(OBSERVER, 'ws://127.0.0.1:1', 1_786_800_000),
+      /Could not reach relay.*Network access/
+    )
+  } finally { closeAll() }
+})

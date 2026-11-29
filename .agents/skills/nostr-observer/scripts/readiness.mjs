@@ -39,6 +39,22 @@ function arg (name, fallback = null) {
   return at > -1 ? process.argv[at + 1] : fallback
 }
 
+function isUnreachable (note) {
+  return Boolean(note) && !note.startsWith('relay closed the subscription:')
+}
+
+function unreachableError (relay, note) {
+  const detail = note.includes(relay) ? note : `${note} on ${relay}`
+  return new Error(`Could not reach relay (${detail}). Network access to ${relay} is required.`)
+}
+
+/** The newest event matching, or null — throwing if the relay never answered. */
+async function fetchOne (relay, filter, options) {
+  const { events, note } = await req(relay, { ...filter, limit: 1 }, options)
+  if (events.length === 0 && isUnreachable(note)) throw unreachableError(relay, note)
+  return events.sort((a, b) => b.created_at - a.created_at)[0] || null
+}
+
 /** Every fact `assess` needs, gathered from one relay. */
 export async function gather (observerHex, relay, since) {
   // Link 4's two reads do not depend on links 1-3, so they start now. They are
@@ -56,18 +72,21 @@ export async function gather (observerHex, relay, since) {
   // kind of plain read the gate refuses.
   // Note: you can always check wss://relay.damus.io and wss://purplepag.es for kind 10002.
   const [relayListEvent, scoreListEvent] = await Promise.all([
-    one(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10002' }),
-    one(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10040' }),
+    fetchOne(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10002' }),
+    fetchOne(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10040' }),
   ])
   const provider = rankProvider(scoreListEvent)
 
   // Only asked when there is a service to ask about. Null, not false: we did
   // not look, which is a different sentence from "the relay holds none".
   const card = provider
-    ? await one(relay, { kinds: [KIND_CONTACT_CARD], authors: [provider.service], search: INCLUDE_SPAM }, { label: 'kind 30382' })
+    ? await fetchOne(relay, { kinds: [KIND_CONTACT_CARD], authors: [provider.service], search: INCLUDE_SPAM }, { label: 'kind 30382' })
     : null
 
   const [observed, anonymous] = await probes
+  for (const probe of [observed, anonymous]) {
+    if (probe.events.length === 0 && isUnreachable(probe.note)) throw unreachableError(relay, probe.note)
+  }
 
   return {
     writeRelays: writeRelays(relayListEvent) ?? [],
@@ -161,6 +180,7 @@ async function main () {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error(`\n  Readiness check failed: ${error.message}\n`)
+    closeAll()
     process.exit(3)
   })
 }
