@@ -54,7 +54,20 @@ class ReadinessProbe(
             val authed = async { relays.fetch(searchRelay, rankedProbe(observer, since)).size.toLong() }
             val anon = async { relays.fetch(searchRelay, rankedProbe(null, since)).size.toLong() }
 
-            val relayList = listEvent.await()
+            var relayList = listEvent.await()
+            val probeAuthed = authed.await()
+            val probeAnon = anon.await()
+            // Quartz has no per-REQ transport note the way the skill's `req`
+            // does. Re-handshake when emptiness could be transport rather than
+            // account: both probes empty, or link 1 absent while ranked reads
+            // still answered (a timed-out 10002 must not become no-relay-list).
+            if (probeAuthed == 0L && probeAnon == 0L) {
+                relays.requireReachable(searchRelay)
+            } else if (relayList == null) {
+                relays.requireReachable(searchRelay)
+                relayList = one(AdvertisedRelayListEvent.KIND, observer)
+            }
+
             val writes = writeRelays(relayList)
             val provider = rankProvider(scoreEvent.await())
 
@@ -92,16 +105,6 @@ class ReadinessProbe(
                         relays.count(theirRelay, dressed(theirRelay, mine)),
                     )
                 }
-
-            val probeAuthed = authed.await()
-            val probeAnon = anon.await()
-            // Quartz has no per-REQ transport note the way the skill's `req`
-            // does. When both ranked probes are empty, re-check the handshake
-            // before assessing — a socket that died after pre-flight would
-            // otherwise look like a quiet window or a missing relay list.
-            if (probeAuthed == 0L && probeAnon == 0L) {
-                relays.requireReachable(searchRelay)
-            }
 
             Readiness.Facts(
                 writeRelays = writes,
@@ -171,34 +174,18 @@ class ReadinessProbe(
         // handshake must not look like "no kind 10063". One reachable host is
         // enough — a reader's own relays may answer while search is down.
         relays.requireAnyReachable(targets)
-
-        data class HostRead(
-            val events: List<Event>,
-            val failed: Boolean,
-        )
-        val reads =
+        // fetch() returns empty on timeout rather than throwing, so there is no
+        // reliable per-host exception flag. All-empty → re-probe (which names
+        // a host that actually refused) before calling that "no kind 10063".
+        val events =
             coroutineScope {
                 targets
                     .map { host ->
-                        async {
-                            runCatching { relays.fetch(host, dressed(host, filter), idle = 10_000) }
-                                .fold(
-                                    onSuccess = { HostRead(it, failed = false) },
-                                    onFailure = { error ->
-                                        if (error is UnreachableRelayException) throw error
-                                        HostRead(emptyList(), failed = true)
-                                    },
-                                )
-                        }
+                        async { runCatching { relays.fetch(host, dressed(host, filter), idle = 10_000) }.getOrDefault(emptyList()) }
                     }.awaitAll()
+                    .flatten()
             }
-        val events = reads.flatMap { it.events }
         if (events.isEmpty()) {
-            // Every fetch empty: either no 10063, or the sockets died after the
-            // handshake. Re-check before calling that "absent".
-            if (reads.isNotEmpty() && reads.all { it.failed }) {
-                throw UnreachableRelayException(searchRelay)
-            }
             relays.requireAnyReachable(targets)
             return BlossomLookup(seen = false, servers = emptyList())
         }

@@ -86,12 +86,14 @@ class Relays(
      * does catches those. A relay that opens and then stays silent is a
      * different failure (idle / deadline) and is not thrown here.
      *
-     * Blocking OkHttp wait runs on [Dispatchers.IO] so Ktor / readiness
-     * coroutines do not pin a worker thread for the full timeout.
+     * Default [timeoutMs] matches this instance's [idleMs] so the gate is not
+     * stricter than the REQ idle policy the reads use. Blocking OkHttp wait
+     * runs on [Dispatchers.IO] so Ktor / readiness coroutines do not pin a
+     * worker thread for the full timeout.
      */
     suspend fun requireReachable(
         url: String,
-        timeoutMs: Int = 5_000,
+        timeoutMs: Int = idleMs.toInt().coerceAtLeast(1_000),
     ) = withContext(Dispatchers.IO) { handshake(url, timeoutMs) }
 
     /**
@@ -104,7 +106,7 @@ class Relays(
      */
     suspend fun requireAnyReachable(
         urls: List<String>,
-        timeoutMs: Int = 5_000,
+        timeoutMs: Int = idleMs.toInt().coerceAtLeast(1_000),
     ) {
         val distinct = urls.distinct()
         if (distinct.isEmpty()) throw UnreachableRelayException("(no relay)")

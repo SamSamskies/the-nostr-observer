@@ -67,6 +67,19 @@ async function fetchOne (relay, filter, options) {
 }
 
 /**
+ * Prove the socket opens before any empty fetch can look like a missing list.
+ * Matches the Kotlin preflight: transport failure throws; idle/CLOSED do not.
+ */
+async function requireReachable (relay, options) {
+  const { note } = await req(
+    relay,
+    { kinds: [1], limit: 1, search: INCLUDE_SPAM },
+    options,
+  )
+  if (isUnreachable(note)) throw unreachableError(relay, note)
+}
+
+/**
  * Every fact `assess` needs, gathered from one relay.
  *
  * `options.idleMs` shortens the REQ idle window — for tests that reproduce a
@@ -77,6 +90,9 @@ export async function gather (observerHex, relay, since, options = {}) {
     label,
     ...(options.idleMs != null ? { idleMs: options.idleMs } : {}),
   })
+
+  // Before any empty 10002 can look like no-relay-list — same gate as Kotlin.
+  await requireReachable(relay, reqOpts('reachability'))
 
   // Link 4's two reads do not depend on links 1-3, so they start now. They are
   // the only thing that can see a service whose cards are stored but not yet
@@ -92,7 +108,7 @@ export async function gather (observerHex, relay, since, options = {}) {
   // tokenless query — see INCLUDE_SPAM. The reader's own 10002 is exactly the
   // kind of plain read the gate refuses.
   // Note: you can always check wss://relay.damus.io and wss://purplepag.es for kind 10002.
-  const [relayListEvent, scoreListEvent] = await Promise.all([
+  let [relayListEvent, scoreListEvent] = await Promise.all([
     fetchOne(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, reqOpts('kind 10002')),
     fetchOne(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, reqOpts('kind 10040')),
   ])
@@ -111,6 +127,14 @@ export async function gather (observerHex, relay, since, options = {}) {
   if (observed.events.length === 0 && anonymous.events.length === 0) {
     const note = [observed.note, anonymous.note].find(isUnreachable)
     if (note) throw unreachableError(relay, note)
+  } else if (relayListEvent == null) {
+    // Ranked reads worked; a lone empty 10002 may be idle/timeout, not absent.
+    await requireReachable(relay, reqOpts('reachability-retry'))
+    relayListEvent = await fetchOne(
+      relay,
+      { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM },
+      reqOpts('kind 10002 retry'),
+    )
   }
 
   return {
