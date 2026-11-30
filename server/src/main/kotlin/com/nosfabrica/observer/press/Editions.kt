@@ -205,6 +205,21 @@ class Editions(
             // moment before it is sent, and a stale list publishes to an
             // address they have moved away from.
             val relays = press.writeRelaysOf(run.pubkey)
+            // Hard stop before SIGNING. An empty write list used to advance to
+            // upload anyway; the blob could land on Blossom while the manifest
+            // reached no relay — published for nobody. The page is still held
+            // so the reader can read what they paid for.
+            if (relays.isEmpty()) {
+                say("Not published", "nowhere to announce it")
+                run.html = blob
+                run.day = DAY.format(Instant.now().atZone(zone))
+                run.error =
+                    "You have no write relays we can use, so there is nowhere to announce this edition. " +
+                    "Publish a NIP-65 relay list in your usual Nostr app and print again. " +
+                    "It was still written, and you can read it below."
+                run.state = Runs.State.FAILED
+                return
+            }
             val servers = announce.servers(run.pubkey, relays)
             if (servers.isEmpty()) {
                 say("Not published", "nowhere to put it")

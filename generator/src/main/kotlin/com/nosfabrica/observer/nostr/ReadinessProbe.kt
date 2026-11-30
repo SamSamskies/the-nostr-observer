@@ -177,11 +177,11 @@ class ReadinessProbe(
         // handshake must not look like "no kind 10063". One reachable host is
         // enough — a reader's own relays may answer while search is down.
         relays.requireAnyReachable(targets)
-        // fetch() returns empty on timeout rather than throwing, so there is no
-        // reliable per-host exception flag. All-empty → confirm the search
-        // relay is still up (one handshake, not another full parallel race)
-        // before calling that "no kind 10063".
-        val events =
+
+        // fetch() returns empty on timeout rather than throwing. All-empty after
+        // a live handshake may be timed-out REQs, not absent 10063 — same retry
+        // as gather for 10002/10040. Confirm search is still up, then ask once more.
+        suspend fun pull(): List<Event> =
             coroutineScope {
                 targets
                     .map { host ->
@@ -189,6 +189,11 @@ class ReadinessProbe(
                     }.awaitAll()
                     .flatten()
             }
+        var events = pull()
+        if (events.isEmpty()) {
+            relays.requireReachable(searchRelay)
+            events = pull()
+        }
         if (events.isEmpty()) {
             relays.requireReachable(searchRelay)
             return BlossomLookup(seen = false, servers = emptyList())
@@ -213,9 +218,15 @@ class ReadinessProbe(
     suspend fun writeRelaysOf(observer: String): List<String> {
         // Same conflation as gather: an offline search relay must not look like
         // "this reader has no write relays" on publish/archive paths that skip
-        // the full readiness chain.
+        // the full readiness chain. And a single timed-out 10002 must not look
+        // like a missing list either — retry once when the first read is empty.
         relays.requireReachable(searchRelay)
-        return writeRelays(one(AdvertisedRelayListEvent.KIND, observer))
+        var event = one(AdvertisedRelayListEvent.KIND, observer)
+        if (event == null) {
+            relays.requireReachable(searchRelay)
+            event = one(AdvertisedRelayListEvent.KIND, observer)
+        }
+        return writeRelays(event)
     }
 
     /**
