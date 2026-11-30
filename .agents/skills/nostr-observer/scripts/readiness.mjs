@@ -120,9 +120,11 @@ export async function gather (observerHex, relay, since, options = {}) {
   if (observed.events.length === 0 && anonymous.events.length === 0) {
     const note = [observed.note, anonymous.note].find(isUnreachable)
     if (note) throw unreachableError(relay, note)
-  } else if (relayListEvent == null || scoreListEvent == null) {
-    // Ranked reads worked; a lone empty 10002/10040 may be idle/timeout, not
-    // absent — same retry as Kotlin gather.
+  }
+  // Quiet window (both probes empty) or ranked reads with a missing list: a
+  // null 10002/10040 may be idle/timeout — retry after a reachability check,
+  // same as Kotlin gather.
+  if (relayListEvent == null || scoreListEvent == null) {
     await requireReachable(relay, reqOpts('reachability-retry'))
     if (relayListEvent == null) {
       relayListEvent = await fetchOne(

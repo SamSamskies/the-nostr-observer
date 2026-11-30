@@ -60,12 +60,11 @@ class ReadinessProbe(
             val probeAnon = anon.await()
             // Quartz has no per-REQ transport note the way the skill's `req`
             // does. Re-handshake when emptiness could be transport rather than
-            // account: both probes empty, or link 1/2 absent while ranked reads
-            // still answered (a timed-out 10002/10040 must not become
-            // no-relay-list / no-score-list).
-            if (probeAuthed == 0L && probeAnon == 0L) {
-                relays.requireReachable(searchRelay)
-            } else if (relayList == null || scoreList == null) {
+            // account: both probes empty (quiet window or timed-out ranked
+            // REQs), or link 1/2 absent while ranked reads still answered.
+            // Always retry missing 10002/10040 after that handshake — a null
+            // from the first one() on a quiet day must not become no-relay-list.
+            if ((probeAuthed == 0L && probeAnon == 0L) || relayList == null || scoreList == null) {
                 relays.requireReachable(searchRelay)
                 if (relayList == null) relayList = one(AdvertisedRelayListEvent.KIND, observer)
                 if (scoreList == null) scoreList = one(TrustProviderListEvent.KIND, observer)
@@ -180,7 +179,8 @@ class ReadinessProbe(
 
         // fetch() returns empty on timeout rather than throwing. All-empty after
         // a live handshake may be timed-out REQs, not absent 10063 — same retry
-        // as gather for 10002/10040. Confirm search is still up, then ask once more.
+        // as gather for 10002/10040. Re-check any target (not only search): a
+        // live write relay with no 10063 must not 502 because search is down.
         suspend fun pull(): List<Event> =
             coroutineScope {
                 targets
@@ -191,11 +191,10 @@ class ReadinessProbe(
             }
         var events = pull()
         if (events.isEmpty()) {
-            relays.requireReachable(searchRelay)
+            relays.requireAnyReachable(targets)
             events = pull()
         }
         if (events.isEmpty()) {
-            relays.requireReachable(searchRelay)
             return BlossomLookup(seen = false, servers = emptyList())
         }
         val newest = events.maxByOrNull { it.createdAt }!!
