@@ -213,12 +213,21 @@ class ReadinessProbe(
      * Publishing needs to know where a manifest goes, and it used to find out by
      * running the whole readiness chain: two NIP-50 searches and four COUNTs
      * against a shared relay, to read one kind 10002. One fetch answers it.
+     *
+     * When the search relay is unreachable, falls back to the discovery hosts
+     * AGENTS.md names for kind 10002 — so archive/storage can still run while
+     * the lens chain cannot.
      */
-    suspend fun writeRelaysOf(observer: String): List<String> {
+    suspend fun writeRelaysOf(observer: String): List<String> =
+        try {
+            writeRelaysFromSearch(observer)
+        } catch (_: UnreachableRelayException) {
+            writeRelaysFromDiscovery(observer)
+        }
+
+    private suspend fun writeRelaysFromSearch(observer: String): List<String> {
         // Same conflation as gather: an offline search relay must not look like
-        // "this reader has no write relays" on publish/archive paths that skip
-        // the full readiness chain. And a single timed-out 10002 must not look
-        // like a missing list either — retry once when the first read is empty.
+        // "this reader has no write relays". Retry once when the first read is empty.
         relays.requireReachable(searchRelay)
         var event = one(AdvertisedRelayListEvent.KIND, observer)
         if (event == null) {
@@ -226,6 +235,35 @@ class ReadinessProbe(
             event = one(AdvertisedRelayListEvent.KIND, observer)
         }
         return writeRelays(event)
+    }
+
+    /**
+     * kind 10002 from the public discovery relays, not the search store.
+     *
+     * Measured: search may not have mirrored a list yet; damus and purplepag.es
+     * always answer kind 10002. No `include:spam` — those hosts never asked for it.
+     */
+    private suspend fun writeRelaysFromDiscovery(observer: String): List<String> {
+        relays.requireAnyReachable(DISCOVERY_RELAYS)
+        val filter = Filter(kinds = listOf(AdvertisedRelayListEvent.KIND), authors = listOf(observer), limit = 1)
+
+        suspend fun pull(): List<Event> =
+            coroutineScope {
+                DISCOVERY_RELAYS
+                    .map { host ->
+                        async {
+                            runCatching { relays.fetch(host, filter, idle = 10_000) }.getOrDefault(emptyList())
+                        }
+                    }.awaitAll()
+                    .flatten()
+            }
+        var events = pull()
+        if (events.isEmpty()) {
+            relays.requireAnyReachable(DISCOVERY_RELAYS)
+            events = pull()
+        }
+        val newest = events.maxByOrNull { it.createdAt } ?: return emptyList()
+        return writeRelays(newest)
     }
 
     /**
@@ -319,6 +357,16 @@ class ReadinessProbe(
     )
 
     companion object {
+        /**
+         * Public hosts that answer kind 10002 even when the search store is
+         * down or has not mirrored the list yet. See AGENTS.md.
+         */
+        val DISCOVERY_RELAYS =
+            listOf(
+                "wss://relay.damus.io",
+                "wss://purplepag.es",
+            )
+
         /**
          * kind 0 for a batch of authors. [search] is [Relays.INCLUDE_SPAM] on
          * the search-relay leg of a fan-out and null everywhere else.

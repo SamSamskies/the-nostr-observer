@@ -321,39 +321,88 @@ fun Application.routes(app: App) {
         // The readiness chain, for the panel that explains why there is no lens yet.
         get("/api/readiness") {
             val session = signedIn(app) ?: return@get call.respond(HttpStatusCode.Unauthorized, Problem("not signed in"))
-            val (facts, lens) = app.press.readiness(session.pubkey, Instant.now().epochSecond - WINDOW_SECONDS)
+            // Lens needs the search relay; storage does not. When search is
+            // unreachable, still return a Preflight so the console can show the
+            // storage chain (via discovery write relays) instead of a bare 502
+            // that leaves Print enabled and storage unasked.
+            val (writeRelays, lensVerdict) =
+                try {
+                    val (facts, lens) = app.press.readiness(session.pubkey, Instant.now().epochSecond - WINDOW_SECONDS)
+                    facts.writeRelays.orEmpty() to
+                        Verdict(
+                            state = lens.state,
+                            explanation = Readiness.explain(lens),
+                            ranks = lens.ranks,
+                            chain = lens.chain.map { ChainLink(it.key, it.status.name, it.detail) },
+                        )
+                } catch (unreachable: UnreachableRelayException) {
+                    // Search down: discovery for 10002, then blossom on those hosts.
+                    val writes = runCatching { app.press.writeRelaysOf(session.pubkey) }.getOrDefault(emptyList())
+                    writes to
+                        Verdict(
+                            state = "search-unreachable",
+                            explanation = unreachable.message ?: "Could not reach the search relay.",
+                            ranks = false,
+                            chain =
+                                listOf(
+                                    ChainLink("searchRelay", Readiness.Status.BROKEN.name, unreachable.relay),
+                                ),
+                        )
+                }
             // Their name and their servers are two different reads against the
             // same handful of hosts, and they ran one after the other: every
             // page load paid a full round trip to a relay it was already
             // waiting on. Neither needs the other's answer.
             val (name, store) =
                 coroutineScope {
-                    val named = async { app.press.nameOf(session.pubkey, facts.writeRelays.orEmpty()) }
+                    val named = async { app.press.nameOf(session.pubkey, writeRelays) }
                     // Asked here, before an edition exists. Learning you have
                     // nowhere to publish AFTER paying for a paper is the failure
                     // the second chain is for, and that is exactly where the
                     // check used to sit.
                     val stored =
                         async {
-                            app.press.storage(
-                                session.pubkey,
-                                facts.writeRelays.orEmpty(),
-                                // NOT ASKED, and worth saying why. This used to
-                                // run `announce.editions` -- a fan-out across
-                                // every one of the reader's relays, fetching
-                                // every site event they have ever published --
-                                // on every page load, to decide between the
-                                // words "has published before" and "asked at
-                                // publish" on one link of a chain inside a
-                                // closed <details>. Both branches of
-                                // `Readiness.storage` return the identical
-                                // verdict, and the console asks `/api/archive`
-                                // moments later, which runs the same query
-                                // again.
-                                //
-                                // Null is the honest value: we did not look.
-                                publishedBefore = null,
-                            )
+                            runCatching {
+                                app.press.storage(
+                                    session.pubkey,
+                                    writeRelays,
+                                    // NOT ASKED, and worth saying why. This used to
+                                    // run `announce.editions` -- a fan-out across
+                                    // every one of the reader's relays, fetching
+                                    // every site event they have ever published --
+                                    // on every page load, to decide between the
+                                    // words "has published before" and "asked at
+                                    // publish" on one link of a chain inside a
+                                    // closed <details>. Both branches of
+                                    // `Readiness.storage` return the identical
+                                    // verdict, and the console asks `/api/archive`
+                                    // moments later, which runs the same query
+                                    // again.
+                                    //
+                                    // Null is the honest value: we did not look.
+                                    publishedBefore = null,
+                                )
+                            }.getOrElse { err ->
+                                // Discovery write relays empty + search down, or
+                                // every blossom host unreachable — still a
+                                // Preflight, not a 502 that hides the lens error.
+                                if (err is UnreachableRelayException) {
+                                    Readiness.Verdict(
+                                        "checking",
+                                        Readiness.Tone.WORKING,
+                                        null,
+                                        listOf(
+                                            Readiness.Link(
+                                                "blossomServers",
+                                                Readiness.Status.WAITING,
+                                                err.message,
+                                            ),
+                                        ),
+                                    )
+                                } else {
+                                    throw err
+                                }
+                            }
                         }
                     named.await() to stored.await()
                 }
@@ -363,13 +412,7 @@ fun Application.routes(app: App) {
                     // call has just learned, so it costs one more filter on
                     // hosts we are already talking to.
                     name = name,
-                    lens =
-                        Verdict(
-                            state = lens.state,
-                            explanation = Readiness.explain(lens),
-                            ranks = lens.ranks,
-                            chain = lens.chain.map { ChainLink(it.key, it.status.name, it.detail) },
-                        ),
+                    lens = lensVerdict,
                     storage =
                         Verdict(
                             state = store.state,

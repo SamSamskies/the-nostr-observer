@@ -120,12 +120,12 @@ class RoutesTest {
     }
 
     @Test
-    fun `readiness reports BadGateway when the search relay is unreachable`(
+    fun `readiness returns a degraded Preflight when the search relay is unreachable`(
         @TempDir dir: Path,
     ) = runTest {
-        // Port 1 refuses the WebSocket. Without the StatusPages mapping this
-        // would be a 500, and without requireReachable it would look like
-        // no-relay-list on a working account.
+        // Port 1 refuses the WebSocket. Lens cannot run, but the route must not
+        // 502 before storage is asked — discovery can still answer kind 10002 /
+        // 10063. ranks stays false so Print stays off.
         testApplication {
             application { routes(app(dir, searchRelay = "ws://127.0.0.1:1")) }
             val body = """{"signer":"NIP07"}"""
@@ -137,8 +137,11 @@ class RoutesTest {
                     }.headers["Set-Cookie"]!!
                     .substringBefore(";")
             val response = client.get("/api/readiness") { header("Cookie", cookie) }
-            assertEquals(HttpStatusCode.BadGateway, response.status, response.bodyAsText())
-            assertTrue(response.bodyAsText().contains("Could not reach relay"), response.bodyAsText())
+            assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
+            val said = response.bodyAsText()
+            assertTrue(said.contains("search-unreachable"), said)
+            assertTrue(said.contains("Could not reach relay"), said)
+            assertTrue(said.contains("\"ranks\":false"), said)
         }
     }
 

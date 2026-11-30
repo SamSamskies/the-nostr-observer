@@ -76,7 +76,24 @@ async function signInWithBunker() {
  */
 async function archive() {
   const res = await fetch("/api/archive");
-  if (!res.ok) return;
+  if (!res.ok) {
+    // Search (or discovery) unreachable — same class as readiness 502. Do not
+    // leave the archive looking like the reader has never published.
+    const body = await res.json().catch(() => ({}));
+    const box = $("archive");
+    if (box) {
+      box.hidden = false;
+      const list = $("issues");
+      if (list) {
+        list.innerHTML = "";
+        const li = document.createElement("li");
+        li.className = "note";
+        li.textContent = body.error || "Could not read your archive from the relays.";
+        list.append(li);
+      }
+    }
+    return;
+  }
   const past = await res.json();
   if (!past.length) return;
 
@@ -250,7 +267,19 @@ async function readiness() {
   const panel = $("readiness");
   panel.textContent = "Checking…";
   const res = await fetch("/api/readiness");
-  if (!res.ok) return (panel.textContent = "");
+  // 502 (UnreachableRelayException) used to clear the panel and leave Print
+  // enabled — the opposite of the 200 no-relay-list path. Show the error and
+  // keep the button off.
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    panel.innerHTML = "";
+    const line = document.createElement("p");
+    line.className = "waiting";
+    line.textContent = body.error || "Could not reach the search relay.";
+    panel.append(line);
+    $("generate").disabled = true;
+    return;
+  }
   const pre = await res.json();
   panel.innerHTML = "";
 

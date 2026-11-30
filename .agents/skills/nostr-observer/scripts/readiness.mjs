@@ -42,9 +42,11 @@ function arg (name, fallback = null) {
 /**
  * Transport failure — the socket was never usable.
  *
- * `idle` / `deadline` are relay-side silence on an open connection (AGENTS.md:
- * a REQ dropped without NOTICE or CLOSED). `relay closed the subscription:` is
- * the auth gate answering. Neither is "network access is required".
+ * `idle` is relay-side silence on an open connection (AGENTS.md: a REQ dropped
+ * without NOTICE or CLOSED). `relay closed the subscription:` is the auth gate
+ * answering. Neither is "network access is required" for ordinary fetches.
+ * `deadline` is the wall clock — Kotlin's requireReachable treats that as
+ * unreachable, so the reachability probe does too.
  */
 function isUnreachable (note) {
   if (!note) return false
@@ -67,8 +69,9 @@ async function fetchOne (relay, filter, options) {
 }
 
 /**
- * Prove the socket opens before any empty fetch can look like a missing list.
- * Matches the Kotlin preflight: transport failure throws; idle/CLOSED do not.
+ * Prove the relay answers a NIP-01 REQ before empty fetches look like a missing
+ * list. Matches Kotlin: socket failure and wall-clock deadline throw; idle
+ * (connected, silent sub) and CLOSED (auth gate) do not.
  */
 async function requireReachable (relay, options) {
   const { note } = await req(
@@ -76,7 +79,7 @@ async function requireReachable (relay, options) {
     { kinds: [1], limit: 1, search: INCLUDE_SPAM },
     options,
   )
-  if (isUnreachable(note)) throw unreachableError(relay, note)
+  if (isUnreachable(note) || note === 'deadline') throw unreachableError(relay, note || 'deadline')
 }
 
 /**

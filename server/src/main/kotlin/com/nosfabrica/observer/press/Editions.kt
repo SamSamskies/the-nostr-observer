@@ -217,9 +217,11 @@ class Editions(
                 say("Not published", "nowhere to announce it")
                 run.html = blob
                 run.day = DAY.format(Instant.now().atZone(zone))
+                // Empty may mean no NIP-65, or a timed-out 10002 after reachability
+                // passed — quartz does not tell those apart. Say both.
                 run.error =
-                    "You have no write relays we can use, so there is nowhere to announce this edition. " +
-                    "Publish a NIP-65 relay list in your usual Nostr app and print again. " +
+                    "We could not find write relays for your account — either none are published, " +
+                    "or the relay did not return your list in time. Check your NIP-65 relay list and try again. " +
                     "It was still written, and you can read it below."
                 run.state = Runs.State.FAILED
                 return
