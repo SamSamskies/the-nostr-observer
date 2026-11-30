@@ -8,12 +8,16 @@ import com.vitorpamplona.quartz.nip01Core.relay.client.accessories.publishAndCol
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
 import com.vitorpamplona.quartz.nip01Core.relay.normalizer.RelayUrlNormalizer
 import com.vitorpamplona.quartz.nip01Core.relay.sockets.okhttp.BasicOkHttpWebSocket
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -22,8 +26,10 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import java.io.Closeable
 import java.time.Duration
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The relay's WebSocket never opened.
@@ -79,10 +85,65 @@ class Relays(
      * `no-relay-list` after an empty fetch. Opening the socket the way quartz
      * does catches those. A relay that opens and then stays silent is a
      * different failure (idle / deadline) and is not thrown here.
+     *
+     * Blocking OkHttp wait runs on [Dispatchers.IO] so Ktor / readiness
+     * coroutines do not pin a worker thread for the full timeout.
      */
-    fun requireReachable(
+    suspend fun requireReachable(
         url: String,
         timeoutMs: Int = 5_000,
+    ) = withContext(Dispatchers.IO) { handshake(url, timeoutMs) }
+
+    /**
+     * At least one of [urls] must accept a WebSocket handshake.
+     *
+     * Tried in parallel so one live host (often the search relay, listed first)
+     * is not stalled behind stale NIP-65 write relays. Throwing only when every
+     * one refuses keeps a reader whose own relays answer from being blocked by
+     * a down search relay.
+     */
+    suspend fun requireAnyReachable(
+        urls: List<String>,
+        timeoutMs: Int = 5_000,
+    ) {
+        val distinct = urls.distinct()
+        if (distinct.isEmpty()) throw UnreachableRelayException("(no relay)")
+        if (distinct.size == 1) {
+            requireReachable(distinct.first(), timeoutMs)
+            return
+        }
+        coroutineScope {
+            val winner = CompletableDeferred<Unit>()
+            val failures = ConcurrentLinkedQueue<UnreachableRelayException>()
+            val remaining = AtomicInteger(distinct.size)
+            val jobs =
+                distinct.map { url ->
+                    launch(Dispatchers.IO) {
+                        try {
+                            handshake(url, timeoutMs)
+                            winner.complete(Unit)
+                        } catch (e: UnreachableRelayException) {
+                            failures.add(e)
+                            if (remaining.decrementAndGet() == 0) {
+                                winner.completeExceptionally(
+                                    failures.peek() ?: UnreachableRelayException(url),
+                                )
+                            }
+                        }
+                    }
+                }
+            try {
+                winner.await()
+            } finally {
+                jobs.forEach { it.cancel() }
+            }
+        }
+    }
+
+    /** Blocking handshake body; callers park it on [Dispatchers.IO]. */
+    private fun handshake(
+        url: String,
+        timeoutMs: Int,
     ) {
         val httpLike =
             when {
@@ -132,28 +193,6 @@ class Relays(
             throw UnreachableRelayException(url)
         }
         if (!opened) throw UnreachableRelayException(url, failure)
-    }
-
-    /**
-     * At least one of [urls] must accept a WebSocket handshake.
-     *
-     * Storage asks several hosts; throwing only when every one refuses keeps a
-     * reader whose own relays answer from being blocked by a down search relay.
-     */
-    fun requireAnyReachable(
-        urls: List<String>,
-        timeoutMs: Int = 5_000,
-    ) {
-        var last: UnreachableRelayException? = null
-        for (url in urls) {
-            try {
-                requireReachable(url, timeoutMs)
-                return
-            } catch (e: UnreachableRelayException) {
-                last = e
-            }
-        }
-        throw last ?: UnreachableRelayException(urls.firstOrNull() ?: "(no relay)")
     }
 
     /**

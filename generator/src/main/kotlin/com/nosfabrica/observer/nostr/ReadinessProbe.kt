@@ -93,6 +93,16 @@ class ReadinessProbe(
                     )
                 }
 
+            val probeAuthed = authed.await()
+            val probeAnon = anon.await()
+            // Quartz has no per-REQ transport note the way the skill's `req`
+            // does. When both ranked probes are empty, re-check the handshake
+            // before assessing — a socket that died after pre-flight would
+            // otherwise look like a quiet window or a missing relay list.
+            if (probeAuthed == 0L && probeAnon == 0L) {
+                relays.requireReachable(searchRelay)
+            }
+
             Readiness.Facts(
                 writeRelays = writes,
                 relayListSeen = relayList != null,
@@ -100,8 +110,8 @@ class ReadinessProbe(
                 rankService = provider?.first,
                 rankRelay = provider?.second,
                 scores = scores,
-                probeAuthed = authed.await(),
-                probeAnon = anon.await(),
+                probeAuthed = probeAuthed,
+                probeAnon = probeAnon,
                 posts = posts,
             )
         }
@@ -154,20 +164,45 @@ class ReadinessProbe(
         // same question again. An archive is a union -- each day is a separate
         // event and any relay may be the only one holding one -- so that read
         // has to ask everywhere. Same-looking code, opposite requirement.
-        val targets = (hosts.take(3) + searchRelay).distinct()
+        // Search first so a live house relay is not queued behind stale write
+        // relays; requireAnyReachable also races them in parallel.
+        val targets = (listOf(searchRelay) + hosts.take(3)).distinct()
         // Same conflation the lens chain refuses: every host refusing the
         // handshake must not look like "no kind 10063". One reachable host is
         // enough — a reader's own relays may answer while search is down.
         relays.requireAnyReachable(targets)
-        val events =
+
+        data class HostRead(
+            val events: List<Event>,
+            val failed: Boolean,
+        )
+        val reads =
             coroutineScope {
                 targets
                     .map { host ->
-                        async { runCatching { relays.fetch(host, dressed(host, filter), idle = 10_000) }.getOrDefault(emptyList()) }
+                        async {
+                            runCatching { relays.fetch(host, dressed(host, filter), idle = 10_000) }
+                                .fold(
+                                    onSuccess = { HostRead(it, failed = false) },
+                                    onFailure = { error ->
+                                        if (error is UnreachableRelayException) throw error
+                                        HostRead(emptyList(), failed = true)
+                                    },
+                                )
+                        }
                     }.awaitAll()
-                    .flatten()
             }
-        val newest = events.maxByOrNull { it.createdAt } ?: return BlossomLookup(seen = false, servers = emptyList())
+        val events = reads.flatMap { it.events }
+        if (events.isEmpty()) {
+            // Every fetch empty: either no 10063, or the sockets died after the
+            // handshake. Re-check before calling that "absent".
+            if (reads.isNotEmpty() && reads.all { it.failed }) {
+                throw UnreachableRelayException(searchRelay)
+            }
+            relays.requireAnyReachable(targets)
+            return BlossomLookup(seen = false, servers = emptyList())
+        }
+        val newest = events.maxByOrNull { it.createdAt }!!
         val servers =
             BlossomServersEvent(newest.id, newest.pubKey, newest.createdAt, newest.tags, newest.content, newest.sig)
                 .servers()
