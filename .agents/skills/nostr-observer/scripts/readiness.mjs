@@ -23,7 +23,7 @@
 //
 // Usage: node readiness.mjs <npub> [--relay wss://...] [--json out.json]
 
-import { req, one, toHex, toNpub, closeAll, INCLUDE_SPAM } from './nostr.mjs'
+import { req, toHex, toNpub, closeAll, INCLUDE_SPAM } from './nostr.mjs'
 import {
   assess, REMEDY, writeRelays, rankProvider, blossomServers, rankedProbe,
   KIND_RELAY_LIST, KIND_TRUST_PROVIDERS, KIND_CONTACT_CARD, KIND_BLOSSOM_SERVERS,
@@ -39,8 +39,19 @@ function arg (name, fallback = null) {
   return at > -1 ? process.argv[at + 1] : fallback
 }
 
+/**
+ * Transport failure — the socket was never usable.
+ *
+ * `idle` / `deadline` are relay-side silence on an open connection (AGENTS.md:
+ * a REQ dropped without NOTICE or CLOSED). `relay closed the subscription:` is
+ * the auth gate answering. Neither is "network access is required".
+ */
 function isUnreachable (note) {
-  return Boolean(note) && !note.startsWith('relay closed the subscription:')
+  if (!note) return false
+  return note.startsWith('socket error')
+    || note === 'socket closed'
+    || note.startsWith('could not open')
+    || note.startsWith('could not reach')
 }
 
 function unreachableError (relay, note) {
@@ -48,21 +59,31 @@ function unreachableError (relay, note) {
   return new Error(`Could not reach relay (${detail}). Network access to ${relay} is required.`)
 }
 
-/** The newest event matching, or null — throwing if the relay never answered. */
+/** The newest event matching, or null — throwing if the socket never opened. */
 async function fetchOne (relay, filter, options) {
   const { events, note } = await req(relay, { ...filter, limit: 1 }, options)
   if (events.length === 0 && isUnreachable(note)) throw unreachableError(relay, note)
   return events.sort((a, b) => b.created_at - a.created_at)[0] || null
 }
 
-/** Every fact `assess` needs, gathered from one relay. */
-export async function gather (observerHex, relay, since) {
+/**
+ * Every fact `assess` needs, gathered from one relay.
+ *
+ * `options.idleMs` shortens the REQ idle window — for tests that reproduce a
+ * silent subscription without waiting out the production 15s default.
+ */
+export async function gather (observerHex, relay, since, options = {}) {
+  const reqOpts = (label) => ({
+    label,
+    ...(options.idleMs != null ? { idleMs: options.idleMs } : {}),
+  })
+
   // Link 4's two reads do not depend on links 1-3, so they start now. They are
   // the only thing that can see a service whose cards are stored but not yet
   // projected.
   const probes = Promise.all([
-    req(relay, rankedProbe(observerHex, since), { label: 'observed probe' }),
-    req(relay, rankedProbe(null, since), { label: 'anonymous probe' }),
+    req(relay, rankedProbe(observerHex, since), reqOpts('observed probe')),
+    req(relay, rankedProbe(null, since), reqOpts('anonymous probe')),
   ])
 
   // Independent of each other, so one round trip rather than two. Only the
@@ -72,20 +93,24 @@ export async function gather (observerHex, relay, since) {
   // kind of plain read the gate refuses.
   // Note: you can always check wss://relay.damus.io and wss://purplepag.es for kind 10002.
   const [relayListEvent, scoreListEvent] = await Promise.all([
-    fetchOne(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10002' }),
-    fetchOne(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10040' }),
+    fetchOne(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, reqOpts('kind 10002')),
+    fetchOne(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, reqOpts('kind 10040')),
   ])
   const provider = rankProvider(scoreListEvent)
 
   // Only asked when there is a service to ask about. Null, not false: we did
   // not look, which is a different sentence from "the relay holds none".
   const card = provider
-    ? await fetchOne(relay, { kinds: [KIND_CONTACT_CARD], authors: [provider.service], search: INCLUDE_SPAM }, { label: 'kind 30382' })
+    ? await fetchOne(relay, { kinds: [KIND_CONTACT_CARD], authors: [provider.service], search: INCLUDE_SPAM }, reqOpts('kind 30382'))
     : null
 
   const [observed, anonymous] = await probes
-  for (const probe of [observed, anonymous]) {
-    if (probe.events.length === 0 && isUnreachable(probe.note)) throw unreachableError(relay, probe.note)
+  // One hung subscription while its sibling answered is the documented silent-
+  // REQ hazard, and the shape of `projection-pending` (observed=0, anonymous>0).
+  // Only when BOTH come back empty with a transport failure is the relay gone.
+  if (observed.events.length === 0 && anonymous.events.length === 0) {
+    const note = [observed.note, anonymous.note].find(isUnreachable)
+    if (note) throw unreachableError(relay, note)
   }
 
   return {
@@ -109,8 +134,16 @@ export async function gather (observerHex, relay, since) {
  * pre-flight is the cheap moment to learn there is nowhere to put the paper,
  * and publish time is the expensive one.
  */
-export async function storage (observerHex, relay) {
-  const event = await one(relay, { kinds: [KIND_BLOSSOM_SERVERS], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10063' })
+export async function storage (observerHex, relay, options = {}) {
+  const reqOpts = {
+    label: 'kind 10063',
+    ...(options.idleMs != null ? { idleMs: options.idleMs } : {}),
+  }
+  const event = await fetchOne(
+    relay,
+    { kinds: [KIND_BLOSSOM_SERVERS], authors: [observerHex], search: INCLUDE_SPAM },
+    reqOpts,
+  )
   return { seen: event != null, servers: blossomServers(event) ?? [] }
 }
 

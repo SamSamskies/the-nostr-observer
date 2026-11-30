@@ -3,6 +3,7 @@ package com.nosfabrica.observer.press
 import com.nosfabrica.observer.WINDOW_SECONDS
 import com.nosfabrica.observer.nostr.Names
 import com.nosfabrica.observer.nostr.Readiness
+import com.nosfabrica.observer.nostr.UnreachableRelayException
 import com.nosfabrica.observer.press.auth.Sessions
 import com.nosfabrica.observer.press.auth.SignIn
 import com.nosfabrica.observer.press.publish.Announce
@@ -229,6 +230,10 @@ private data class Problem(
 fun Application.routes(app: App) {
     install(ContentNegotiation) { json(Json { encodeDefaults = true }) }
     install(StatusPages) {
+        exception<UnreachableRelayException> { call, cause ->
+            // Offline search relay is not a broken reader account and not a 500.
+            call.respond(HttpStatusCode.BadGateway, Problem(cause.message ?: "could not reach relay"))
+        }
         exception<Throwable> { call, cause ->
             // The reader gets a sentence, the log gets the trace. An HTML error
             // page from a JSON endpoint is the version that wastes an afternoon.

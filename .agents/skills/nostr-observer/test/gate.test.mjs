@@ -87,3 +87,37 @@ test('an unreachable relay fails loudly instead of reporting no-relay-list', asy
     )
   } finally { closeAll() }
 })
+
+test('storage on an unreachable relay fails loudly, not as missing kind 10063', async () => {
+  try {
+    await assert.rejects(
+      () => storage(OBSERVER, 'ws://127.0.0.1:1'),
+      /Could not reach relay.*Network access/
+    )
+  } finally { closeAll() }
+})
+
+test('a silent observed probe with an answering anonymous probe is not unreachable', async () => {
+  // Multiplexed sockets can hang one subscription while another finishes.
+  // That is projection-pending (observed=0, anonymous>0), not a network outage.
+  const relay = await fakeRelay((filters, sub) => {
+    const search = String(filters[0]?.search || '')
+    const kind = filters[0]?.kinds?.[0]
+    if (!/observer:[0-9a-f]{64}/.test(search) && !search.includes('include:spam')) {
+      return [['CLOSED', sub, REFUSAL]]
+    }
+    if (kind === 1 && /observer:[0-9a-f]{64}/.test(search)) return ['silence']
+    const answer = {
+      10002: [event('e-10002', { kind: 10002, pubkey: OBSERVER, tags: [['r', 'wss://one.example']] })],
+      10040: [event('e-10040', { kind: 10040, pubkey: OBSERVER, tags: [['30382:rank', SERVICE, 'wss://hint.example']] })],
+      30382: [event('e-30382', { kind: 30382, pubkey: SERVICE, tags: [] })],
+      1: [event(`e-1-${sub}`, { kind: 1 })],
+    }[kind] || []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+  try {
+    const facts = await gather(OBSERVER, relay.url, 1_786_800_000, { idleMs: 200 })
+    assert.equal(facts.probeObserved, 0)
+    assert.ok(facts.probeAnonymous > 0)
+  } finally { closeAll(); await relay.close() }
+})

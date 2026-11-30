@@ -2,7 +2,9 @@ package com.nosfabrica.observer
 
 import com.nosfabrica.observer.nostr.ReadinessProbe
 import com.nosfabrica.observer.nostr.Relays
+import com.nosfabrica.observer.nostr.UnreachableRelayException
 import com.vitorpamplona.quartz.nip01Core.relay.filters.Filter
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -92,6 +94,22 @@ class ReadinessProbeParsingTest {
         assertEquals(Relays.INCLUDE_SPAM, probe.dressed("wss://example.invalid", filter).search)
         assertEquals(Relays.INCLUDE_SPAM, probe.dressed("wss://example.invalid/", filter).search)
         assertNull(probe.dressed("wss://their-relay.example.com", filter).search)
+    }
+
+    @Test
+    fun `an unreachable search relay fails loudly instead of no-relay-list`() {
+        // Port 1 refuses TCP. Without this gate, gather would fetch empty and
+        // assess as no-relay-list — the same conflation the skill's readiness
+        // script refuses.
+        Relays().use { relays ->
+            val probe = ReadinessProbe(relays, "ws://127.0.0.1:1")
+            val thrown =
+                assertThrows(UnreachableRelayException::class.java) {
+                    runBlocking { probe.gather(Fixtures.ALICE, 1_786_800_000) }
+                }
+            assertTrue(thrown.message!!.contains("Could not reach relay"))
+            assertTrue(thrown.message!!.contains("Network access"))
+        }
     }
 
     @Test

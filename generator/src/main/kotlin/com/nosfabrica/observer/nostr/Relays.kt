@@ -17,7 +17,24 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.io.Closeable
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.URI
 import java.time.Duration
+
+/**
+ * The search relay's host refused or never answered a TCP connect.
+ *
+ * Distinct from an empty fetch: quartz returns `emptyList()` for both "nothing
+ * matched" and "the socket never opened", and readiness must not report the
+ * latter as `no-relay-list`. Thrown before the chain runs so callers can say
+ * the network failed instead of the reader's account.
+ */
+class UnreachableRelayException(
+    val relay: String,
+    cause: Throwable? = null,
+) : Exception("Could not reach relay ($relay). Network access to $relay is required.", cause)
 
 /**
  * Relay reads, through quartz.
@@ -51,6 +68,38 @@ class Relays(
      * one rather than to own one.
      */
     val client = NostrClient(BasicOkHttpWebSocket.Builder { okhttp }, scope)
+
+    /**
+     * TCP reachability of a relay URL, before any REQ.
+     *
+     * A connected relay that then stays silent is a different failure (idle /
+     * deadline) and is not thrown here — only a host we cannot dial. Keeps
+     * readiness from conflating offline with "this reader published nothing".
+     */
+    fun requireReachable(
+        url: String,
+        timeoutMs: Int = 5_000,
+    ) {
+        val httpLike =
+            when {
+                url.startsWith("wss://", ignoreCase = true) -> "https://" + url.drop(6)
+                url.startsWith("ws://", ignoreCase = true) -> "http://" + url.drop(5)
+                else -> url
+            }
+        val uri = runCatching { URI(httpLike) }.getOrElse { throw UnreachableRelayException(url, it) }
+        val host = uri.host ?: throw UnreachableRelayException(url)
+        val port =
+            when {
+                uri.port != -1 -> uri.port
+                url.startsWith("wss", ignoreCase = true) -> 443
+                else -> 80
+            }
+        try {
+            Socket().use { it.connect(InetSocketAddress(host, port), timeoutMs) }
+        } catch (e: IOException) {
+            throw UnreachableRelayException(url, e)
+        }
+    }
 
     /**
      * Everything matching, from one relay. Order is the relay's.

@@ -2,6 +2,7 @@ package com.nosfabrica.observer
 
 import com.nosfabrica.observer.nostr.Readiness
 import com.nosfabrica.observer.nostr.Relays
+import com.nosfabrica.observer.nostr.UnreachableRelayException
 import com.vitorpamplona.quartz.nip19Bech32.decodePublicKeyAsHexOrNull
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -105,23 +106,23 @@ fun main(args: Array<String>) =
                     Runtime.getRuntime().addShutdownHook(Thread { p.close() })
                 }
 
-            if (flags.containsKey("--check")) {
-                val (facts, verdict) = press.readiness(observer, until - WINDOW_SECONDS)
-                step("Reading $relayUrl through $observer")
-                report(verdict)
-                // The second chain, asked at pre-flight like the first. A reader
-                // with a perfect lens and no media server can read their paper
-                // and not publish it, and should learn that here rather than
-                // after one has been written.
-                val store = press.storage(observer, facts.writeRelays.orEmpty())
-                step("Storage: ${store.state} - ${Readiness.explainStorage(store)}")
-                store.chain.forEach { link ->
-                    println("    ${symbol(link.status)} ${link.key}${link.detail?.let { " ($it)" } ?: ""}")
-                }
-                return@use
-            }
-
             try {
+                if (flags.containsKey("--check")) {
+                    val (facts, verdict) = press.readiness(observer, until - WINDOW_SECONDS)
+                    step("Reading $relayUrl through $observer")
+                    report(verdict)
+                    // The second chain, asked at pre-flight like the first. A reader
+                    // with a perfect lens and no media server can read their paper
+                    // and not publish it, and should learn that here rather than
+                    // after one has been written.
+                    val store = press.storage(observer, facts.writeRelays.orEmpty())
+                    step("Storage: ${store.state} - ${Readiness.explainStorage(store)}")
+                    store.chain.forEach { link ->
+                        println("    ${symbol(link.status)} ${link.key}${link.detail?.let { " ($it)" } ?: ""}")
+                    }
+                    return@use
+                }
+
                 if (flags.containsKey("--dry-run")) {
                     val (_, _, digest) = press.gather(observer, until, ::show)
                     out.writeText(digest.text)
@@ -140,6 +141,9 @@ fun main(args: Array<String>) =
                     System.err.println("\nThis edition would NOT be offered for publication.")
                     exitProcess(4)
                 }
+            } catch (unreachable: UnreachableRelayException) {
+                System.err.println("\n${unreachable.message}")
+                exitProcess(3)
             } catch (api: com.anthropic.errors.AnthropicServiceException) {
                 // A bad key used to print forty lines of coroutine stack at
                 // somebody who typed one command. The API's own sentence is the

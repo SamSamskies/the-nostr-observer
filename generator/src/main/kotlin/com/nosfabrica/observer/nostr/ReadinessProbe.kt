@@ -39,8 +39,11 @@ class ReadinessProbe(
     suspend fun gather(
         observer: String,
         since: Long,
-    ): Readiness.Facts =
-        coroutineScope {
+    ): Readiness.Facts {
+        // Before any empty fetch can look like "no kind 10002". A refused TCP
+        // connect is not a missing relay list; see [UnreachableRelayException].
+        relays.requireReachable(searchRelay)
+        return coroutineScope {
             // Note: you can always check wss://relay.damus.io and wss://purplepag.es for kind 10002.
             val listEvent = async { one(AdvertisedRelayListEvent.KIND, observer) }
             val scoreEvent = async { one(TrustProviderListEvent.KIND, observer) }
@@ -101,6 +104,7 @@ class ReadinessProbe(
                 posts = posts,
             )
         }
+    }
 
     /**
      * The reader's Blossom servers, from their own kind 10063.
