@@ -120,6 +120,9 @@ class Editions(
             run.lines = lines.toList()
         }
 
+        // Held once the model has been paid: publish-preflight failures
+        // (unreachable relay, empty write list, …) must not drop the bytes.
+        var heldPage: ByteArray? = null
         try {
             val edition =
                 press.edition(
@@ -133,6 +136,7 @@ class Editions(
                 }
 
             val blob = edition.html.toByteArray()
+            heldPage = blob
             run.summary =
                 json.encodeToString(
                     Summary(
@@ -223,9 +227,12 @@ class Editions(
             val servers = announce.servers(run.pubkey, relays)
             if (servers.isEmpty()) {
                 say("Not published", "nowhere to put it")
+                run.html = blob
+                run.day = DAY.format(Instant.now().atZone(zone))
                 run.error =
                     "You have not set up anywhere to store files, so there is nowhere to publish to. " +
-                    "Add one in your usual Nostr app and print again."
+                    "Add one in your usual Nostr app and print again. " +
+                    "It was still written, and you can read it below."
                 run.state = Runs.State.FAILED
                 return
             }
@@ -264,8 +271,23 @@ class Editions(
             // The reader gets the class and the message, not a stack trace: the
             // interesting half of a failure here is nearly always "which relay"
             // or "which API", and the rest belongs in the log.
+            //
+            // If the edition was already written, keep the bytes — same contract
+            // as the empty-relay path. writeRelaysOf / blossom can throw
+            // UnreachableRelayException after the model bill is paid.
             say("Failed", failure.message ?: failure::class.simpleName)
-            run.error = failure.message ?: failure::class.simpleName ?: "unknown failure"
+            val page = heldPage
+            if (page != null) {
+                run.html = page
+                if (run.day == null) run.day = DAY.format(Instant.now().atZone(zone))
+            }
+            val base = failure.message ?: failure::class.simpleName ?: "unknown failure"
+            run.error =
+                if (page != null && !base.contains("you can read it below")) {
+                    "$base It was still written, and you can read it below."
+                } else {
+                    base
+                }
             run.state = Runs.State.FAILED
         }
     }

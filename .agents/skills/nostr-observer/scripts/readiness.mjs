@@ -170,18 +170,43 @@ export async function gather (observerHex, relay, since, options = {}) {
  * skill does not do anyway. So this never blocks; it is checked because
  * pre-flight is the cheap moment to learn there is nowhere to put the paper,
  * and publish time is the expensive one.
+ *
+ * Matches Kotlin `lookupBlossomServers`: search plus up to three write relays.
+ * One live host is enough — search down with a write relay that holds 10063
+ * must not look like unreachable.
  */
-export async function storage (observerHex, relay, options = {}) {
-  const reqOpts = {
-    label: 'kind 10063',
+export async function storage (observerHex, searchRelay, options = {}) {
+  const writeRelays = options.writeRelays || []
+  const targets = [searchRelay, ...writeRelays.slice(0, 3)]
+    .filter(Boolean)
+    .filter((url, i, all) => all.indexOf(url) === i)
+  const reqOpts = (label) => ({
+    label,
     ...(options.idleMs != null ? { idleMs: options.idleMs } : {}),
+  })
+
+  let anyReachable = false
+  let lastUnreachable = null
+  const found = []
+  for (const host of targets) {
+    try {
+      await requireReachable(host, reqOpts(`reachability ${host}`))
+      anyReachable = true
+    } catch (error) {
+      lastUnreachable = error
+      continue
+    }
+    const event = await fetchOne(
+      host,
+      { kinds: [KIND_BLOSSOM_SERVERS], authors: [observerHex], search: INCLUDE_SPAM },
+      reqOpts(`kind 10063 ${host}`),
+    )
+    if (event) found.push(event)
   }
-  const event = await fetchOne(
-    relay,
-    { kinds: [KIND_BLOSSOM_SERVERS], authors: [observerHex], search: INCLUDE_SPAM },
-    reqOpts,
-  )
-  return { seen: event != null, servers: blossomServers(event) ?? [] }
+  if (!anyReachable) throw lastUnreachable || unreachableError(searchRelay, 'could not reach')
+
+  const newest = found.sort((a, b) => b.created_at - a.created_at)[0] || null
+  return { seen: newest != null, servers: blossomServers(newest) ?? [] }
 }
 
 const MARK = { ok: '✓', broken: '✗', waiting: '·', partial: '~' }
@@ -213,15 +238,9 @@ async function main () {
   console.log(`\n  Reading for ${toNpub(observerHex)}`)
   console.log(`  through ${relay}\n`)
 
-  // The storage chain is independent of the lens chain — they fail separately
-  // — so they run together. allSettled so an early storage reject cannot become
-  // an unhandled rejection while gather is still in flight.
-  const [factsOutcome, hostingOutcome] = await Promise.allSettled([
-    gather(observerHex, relay, since),
-    storage(observerHex, relay),
-  ])
-  if (factsOutcome.status === 'rejected') throw factsOutcome.reason
-  const facts = factsOutcome.value
+  // Lens first so storage can fan out to the reader's write relays the way
+  // Kotlin does — search alone misses a 10063 that only lives on their outbox.
+  const facts = await gather(observerHex, relay, since)
   const verdict = assess(facts)
 
   for (const item of verdict.chain) {
@@ -232,8 +251,7 @@ async function main () {
   console.log(`\n  ${remedy.say}`)
   if (remedy.do) console.log(`\n  What to do: ${remedy.do}`)
 
-  if (hostingOutcome.status === 'rejected') throw hostingOutcome.reason
-  const servers = hostingOutcome.value
+  const servers = await storage(observerHex, relay, { writeRelays: facts.writeRelays || [] })
   console.log('')
   if (servers.servers.length > 0) {
     console.log(`  Aside - you have ${servers.servers.length} Blossom server(s), so this edition could be published later.`)

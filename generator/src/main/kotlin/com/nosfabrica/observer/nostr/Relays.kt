@@ -78,31 +78,41 @@ class Relays(
     val client = NostrClient(BasicOkHttpWebSocket.Builder { okhttp }, scope)
 
     /**
-     * WebSocket handshake to [url], on the same OkHttp client the reads use.
+     * Prove [url] answers Nostr the way the skill's reachability gate does.
      *
-     * A raw TCP connect would miss proxies and TLS that OkHttp honors, and would
-     * pass a host whose Nostr upgrade then fails — both of which still look like
-     * `no-relay-list` after an empty fetch. Opening the socket the way quartz
-     * does catches those. A relay that opens and then stays silent is a
-     * different failure (idle / deadline) and is not thrown here.
+     * Handshake alone can pass a host that upgrades WebSocket and then never
+     * serves REQs; a short quartz `fetchAll` (include:spam, limit 1) catches
+     * that. Empty after EOSE is fine — the relay answered. A wall-clock miss
+     * (deadline null) is unreachable. Default [timeoutMs] matches [idleMs].
      *
-     * Default [timeoutMs] matches this instance's [idleMs] so the gate is not
-     * stricter than the REQ idle policy the reads use. Blocking OkHttp wait
-     * runs on [Dispatchers.IO] so Ktor / readiness coroutines do not pin a
-     * worker thread for the full timeout.
+     * The OkHttp handshake parks on [Dispatchers.IO]; the REQ uses the same
+     * [client] as production reads.
      */
     suspend fun requireReachable(
         url: String,
         timeoutMs: Int = idleMs.toInt().coerceAtLeast(1_000),
-    ) = withContext(Dispatchers.IO) { handshake(url, timeoutMs) }
+    ) {
+        withContext(Dispatchers.IO) { handshake(url, timeoutMs) }
+        val idle = timeoutMs.toLong()
+        val answered =
+            deadline(idle) {
+                client.fetchAll(
+                    RelayUrlNormalizer.normalize(url),
+                    Filter(kinds = listOf(1), limit = 1, search = INCLUDE_SPAM),
+                    idle,
+                )
+                true
+            }
+        if (answered == null) throw UnreachableRelayException(url)
+    }
 
     /**
-     * At least one of [urls] must accept a WebSocket handshake.
+     * At least one of [urls] must pass [requireReachable].
      *
      * Tried in parallel so one live host (often the search relay, listed first)
      * is not stalled behind stale NIP-65 write relays. Throwing only when every
      * one refuses keeps a reader whose own relays answer from being blocked by
-     * a down search relay.
+     * a down search relay. The error names every host that failed.
      */
     suspend fun requireAnyReachable(
         urls: List<String>,
@@ -120,16 +130,20 @@ class Relays(
             val remaining = AtomicInteger(distinct.size)
             val jobs =
                 distinct.map { url ->
-                    launch(Dispatchers.IO) {
+                    launch {
                         try {
-                            handshake(url, timeoutMs)
+                            requireReachable(url, timeoutMs)
                             winner.complete(Unit)
                         } catch (e: UnreachableRelayException) {
                             failures.add(e)
                             if (remaining.decrementAndGet() == 0) {
-                                winner.completeExceptionally(
-                                    failures.peek() ?: UnreachableRelayException(url),
-                                )
+                                val named =
+                                    failures
+                                        .map { it.relay }
+                                        .distinct()
+                                        .joinToString(", ")
+                                        .ifEmpty { url }
+                                winner.completeExceptionally(UnreachableRelayException(named))
                             }
                         }
                     }
