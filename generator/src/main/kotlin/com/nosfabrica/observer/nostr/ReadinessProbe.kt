@@ -40,8 +40,9 @@ class ReadinessProbe(
         observer: String,
         since: Long,
     ): Readiness.Facts {
-        // Before any empty fetch can look like "no kind 10002". A refused TCP
-        // connect is not a missing relay list; see [UnreachableRelayException].
+        // Before any empty fetch can look like "no kind 10002". A failed
+        // WebSocket handshake is not a missing relay list; see
+        // [UnreachableRelayException].
         relays.requireReachable(searchRelay)
         return coroutineScope {
             // Note: you can always check wss://relay.damus.io and wss://purplepag.es for kind 10002.
@@ -107,6 +108,17 @@ class ReadinessProbe(
     }
 
     /**
+     * Whether a kind 10063 was seen, and which https servers it named.
+     *
+     * [seen] is false when every reachable host answered without one — not when
+     * we could not ask. Asking nobody is [UnreachableRelayException].
+     */
+    data class BlossomLookup(
+        val seen: Boolean,
+        val servers: List<String>,
+    )
+
+    /**
      * The reader's Blossom servers, from their own kind 10063.
      *
      * Lives here rather than in the publish path because BOTH need it: the
@@ -121,7 +133,12 @@ class ReadinessProbe(
     suspend fun blossomServers(
         observer: String,
         hosts: List<String>,
-    ): List<String> {
+    ): List<String> = lookupBlossomServers(observer, hosts).servers
+
+    suspend fun lookupBlossomServers(
+        observer: String,
+        hosts: List<String>,
+    ): BlossomLookup {
         val filter = Filter(kinds = listOf(BlossomServersEvent.KIND), authors = listOf(observer))
         // A few of their relays, and ours as well -- deliberately NOT what
         // `Announce.editions` does, and for two reasons.
@@ -137,21 +154,27 @@ class ReadinessProbe(
         // same question again. An archive is a union -- each day is a separate
         // event and any relay may be the only one holding one -- so that read
         // has to ask everywhere. Same-looking code, opposite requirement.
+        val targets = (hosts.take(3) + searchRelay).distinct()
+        // Same conflation the lens chain refuses: every host refusing the
+        // handshake must not look like "no kind 10063". One reachable host is
+        // enough — a reader's own relays may answer while search is down.
+        relays.requireAnyReachable(targets)
         val events =
             coroutineScope {
-                (hosts.take(3) + searchRelay)
-                    .distinct()
+                targets
                     .map { host ->
                         async { runCatching { relays.fetch(host, dressed(host, filter), idle = 10_000) }.getOrDefault(emptyList()) }
                     }.awaitAll()
                     .flatten()
             }
-        val newest = events.maxByOrNull { it.createdAt } ?: return emptyList()
-        return BlossomServersEvent(newest.id, newest.pubKey, newest.createdAt, newest.tags, newest.content, newest.sig)
-            .servers()
-            .map { it.trimEnd('/') }
-            .filter { it.startsWith("https://", ignoreCase = true) }
-            .distinct()
+        val newest = events.maxByOrNull { it.createdAt } ?: return BlossomLookup(seen = false, servers = emptyList())
+        val servers =
+            BlossomServersEvent(newest.id, newest.pubKey, newest.createdAt, newest.tags, newest.content, newest.sig)
+                .servers()
+                .map { it.trimEnd('/') }
+                .filter { it.startsWith("https://", ignoreCase = true) }
+                .distinct()
+        return BlossomLookup(seen = true, servers = servers)
     }
 
     /**

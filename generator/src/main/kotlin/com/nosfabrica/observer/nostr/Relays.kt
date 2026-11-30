@@ -16,15 +16,17 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import java.io.Closeable
-import java.io.IOException
-import java.net.InetSocketAddress
-import java.net.Socket
-import java.net.URI
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
- * The search relay's host refused or never answered a TCP connect.
+ * The relay's WebSocket never opened.
  *
  * Distinct from an empty fetch: quartz returns `emptyList()` for both "nothing
  * matched" and "the socket never opened", and readiness must not report the
@@ -70,11 +72,13 @@ class Relays(
     val client = NostrClient(BasicOkHttpWebSocket.Builder { okhttp }, scope)
 
     /**
-     * TCP reachability of a relay URL, before any REQ.
+     * WebSocket handshake to [url], on the same OkHttp client the reads use.
      *
-     * A connected relay that then stays silent is a different failure (idle /
-     * deadline) and is not thrown here — only a host we cannot dial. Keeps
-     * readiness from conflating offline with "this reader published nothing".
+     * A raw TCP connect would miss proxies and TLS that OkHttp honors, and would
+     * pass a host whose Nostr upgrade then fails — both of which still look like
+     * `no-relay-list` after an empty fetch. Opening the socket the way quartz
+     * does catches those. A relay that opens and then stays silent is a
+     * different failure (idle / deadline) and is not thrown here.
      */
     fun requireReachable(
         url: String,
@@ -86,19 +90,70 @@ class Relays(
                 url.startsWith("ws://", ignoreCase = true) -> "http://" + url.drop(5)
                 else -> url
             }
-        val uri = runCatching { URI(httpLike) }.getOrElse { throw UnreachableRelayException(url, it) }
-        val host = uri.host ?: throw UnreachableRelayException(url)
-        val port =
-            when {
-                uri.port != -1 -> uri.port
-                url.startsWith("wss", ignoreCase = true) -> 443
-                else -> 80
-            }
-        try {
-            Socket().use { it.connect(InetSocketAddress(host, port), timeoutMs) }
-        } catch (e: IOException) {
-            throw UnreachableRelayException(url, e)
+        val request =
+            runCatching { Request.Builder().url(httpLike).build() }
+                .getOrElse { throw UnreachableRelayException(url, it) }
+        val probe =
+            okhttp
+                .newBuilder()
+                .connectTimeout(timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+                .readTimeout(timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+                .callTimeout(timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+                .build()
+        val done = CountDownLatch(1)
+        var opened = false
+        var failure: Throwable? = null
+        val socket =
+            probe.newWebSocket(
+                request,
+                object : WebSocketListener() {
+                    override fun onOpen(
+                        webSocket: WebSocket,
+                        response: Response,
+                    ) {
+                        opened = true
+                        webSocket.close(1000, null)
+                        done.countDown()
+                    }
+
+                    override fun onFailure(
+                        webSocket: WebSocket,
+                        t: Throwable,
+                        response: Response?,
+                    ) {
+                        failure = t
+                        done.countDown()
+                    }
+                },
+            )
+        val finished = done.await(timeoutMs.toLong() + 1_000L, TimeUnit.MILLISECONDS)
+        if (!finished) {
+            socket.cancel()
+            throw UnreachableRelayException(url)
         }
+        if (!opened) throw UnreachableRelayException(url, failure)
+    }
+
+    /**
+     * At least one of [urls] must accept a WebSocket handshake.
+     *
+     * Storage asks several hosts; throwing only when every one refuses keeps a
+     * reader whose own relays answer from being blocked by a down search relay.
+     */
+    fun requireAnyReachable(
+        urls: List<String>,
+        timeoutMs: Int = 5_000,
+    ) {
+        var last: UnreachableRelayException? = null
+        for (url in urls) {
+            try {
+                requireReachable(url, timeoutMs)
+                return
+            } catch (e: UnreachableRelayException) {
+                last = e
+            }
+        }
+        throw last ?: UnreachableRelayException(urls.firstOrNull() ?: "(no relay)")
     }
 
     /**

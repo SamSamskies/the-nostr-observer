@@ -41,19 +41,22 @@ import java.util.HexFormat
 class RoutesTest {
     private val reader = KeyPair()
 
-    private fun app(dir: Path) =
-        App(
-            Config(
-                database = dir.resolve("routes.db").toString(),
-                // The test client speaks http, and a Secure cookie would never
-                // come back. Saying so here is the same as saying it in a
-                // deployment that terminates TLS in front.
-                insecureCookies = true,
-                // What the test client actually calls us. Sign-in compares
-                // against this and not against anything in the request.
-                publicUrl = "http://localhost",
-            ),
-        )
+    private fun app(
+        dir: Path,
+        searchRelay: String = "wss://search.brainstorm.world",
+    ) = App(
+        Config(
+            database = dir.resolve("routes.db").toString(),
+            // The test client speaks http, and a Secure cookie would never
+            // come back. Saying so here is the same as saying it in a
+            // deployment that terminates TLS in front.
+            insecureCookies = true,
+            // What the test client actually calls us. Sign-in compares
+            // against this and not against anything in the request.
+            publicUrl = "http://localhost",
+            searchRelay = searchRelay,
+        ),
+    )
 
     /** A NIP-98 header over exactly this request, the way the browser builds one. */
     private fun auth(
@@ -113,6 +116,29 @@ class RoutesTest {
             val said = response.bodyAsText()
             assertTrue(said.contains(Names.short(reader.pubKey.toHexKey())), said)
             assertFalse(said.contains(reader.pubKey.toHexKey()), "no hex on the wire: $said")
+        }
+    }
+
+    @Test
+    fun `readiness reports BadGateway when the search relay is unreachable`(
+        @TempDir dir: Path,
+    ) = runTest {
+        // Port 1 refuses the WebSocket. Without the StatusPages mapping this
+        // would be a 500, and without requireReachable it would look like
+        // no-relay-list on a working account.
+        testApplication {
+            application { routes(app(dir, searchRelay = "ws://127.0.0.1:1")) }
+            val body = """{"signer":"NIP07"}"""
+            val cookie =
+                client
+                    .post("/api/session") {
+                        header("Authorization", auth("http://localhost/api/session", "POST", body))
+                        setBody(body)
+                    }.headers["Set-Cookie"]!!
+                    .substringBefore(";")
+            val response = client.get("/api/readiness") { header("Cookie", cookie) }
+            assertEquals(HttpStatusCode.BadGateway, response.status, response.bodyAsText())
+            assertTrue(response.bodyAsText().contains("Could not reach relay"), response.bodyAsText())
         }
     }
 

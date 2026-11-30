@@ -230,8 +230,14 @@ class Press(
         writeRelays: List<String>,
         publishedBefore: Boolean? = null,
     ): Readiness.Verdict {
-        val servers = blossomServers(observer, writeRelays)
-        return Readiness.storage(Readiness.Storage(serverListSeen = true, servers = servers, publishedBefore = publishedBefore))
+        val lookup = ReadinessProbe(relays, searchRelay).lookupBlossomServers(observer, writeRelays)
+        return Readiness.storage(
+            Readiness.Storage(
+                serverListSeen = lookup.seen,
+                servers = lookup.servers,
+                publishedBefore = publishedBefore,
+            ),
+        )
     }
 
     suspend fun readiness(

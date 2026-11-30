@@ -98,9 +98,9 @@ class ReadinessProbeParsingTest {
 
     @Test
     fun `an unreachable search relay fails loudly instead of no-relay-list`() {
-        // Port 1 refuses TCP. Without this gate, gather would fetch empty and
-        // assess as no-relay-list — the same conflation the skill's readiness
-        // script refuses.
+        // Port 1 refuses the WebSocket. Without this gate, gather would fetch
+        // empty and assess as no-relay-list — the same conflation the skill's
+        // readiness script refuses.
         Relays().use { relays ->
             val probe = ReadinessProbe(relays, "ws://127.0.0.1:1")
             val thrown =
@@ -109,6 +109,16 @@ class ReadinessProbeParsingTest {
                 }
             assertTrue(thrown.message!!.contains("Could not reach relay"))
             assertTrue(thrown.message!!.contains("Network access"))
+        }
+    }
+
+    @Test
+    fun `blossom lookup fails loudly when no host is reachable`() {
+        Relays().use { relays ->
+            val probe = ReadinessProbe(relays, "ws://127.0.0.1:1")
+            assertThrows(UnreachableRelayException::class.java) {
+                runBlocking { probe.lookupBlossomServers(Fixtures.ALICE, emptyList()) }
+            }
         }
     }
 
