@@ -112,13 +112,6 @@ export async function gather (observerHex, relay, since, options = {}) {
     fetchOne(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, reqOpts('kind 10002')),
     fetchOne(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, reqOpts('kind 10040')),
   ])
-  const provider = rankProvider(scoreListEvent)
-
-  // Only asked when there is a service to ask about. Null, not false: we did
-  // not look, which is a different sentence from "the relay holds none".
-  const card = provider
-    ? await fetchOne(relay, { kinds: [KIND_CONTACT_CARD], authors: [provider.service], search: INCLUDE_SPAM }, reqOpts('kind 30382'))
-    : null
 
   const [observed, anonymous] = await probes
   // One hung subscription while its sibling answered is the documented silent-
@@ -127,15 +120,33 @@ export async function gather (observerHex, relay, since, options = {}) {
   if (observed.events.length === 0 && anonymous.events.length === 0) {
     const note = [observed.note, anonymous.note].find(isUnreachable)
     if (note) throw unreachableError(relay, note)
-  } else if (relayListEvent == null) {
-    // Ranked reads worked; a lone empty 10002 may be idle/timeout, not absent.
+  } else if (relayListEvent == null || scoreListEvent == null) {
+    // Ranked reads worked; a lone empty 10002/10040 may be idle/timeout, not
+    // absent — same retry as Kotlin gather.
     await requireReachable(relay, reqOpts('reachability-retry'))
-    relayListEvent = await fetchOne(
-      relay,
-      { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM },
-      reqOpts('kind 10002 retry'),
-    )
+    if (relayListEvent == null) {
+      relayListEvent = await fetchOne(
+        relay,
+        { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM },
+        reqOpts('kind 10002 retry'),
+      )
+    }
+    if (scoreListEvent == null) {
+      scoreListEvent = await fetchOne(
+        relay,
+        { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM },
+        reqOpts('kind 10040 retry'),
+      )
+    }
   }
+
+  const provider = rankProvider(scoreListEvent)
+  // Only asked when there is a service to ask about. Null, not false: we did
+  // not look, which is a different sentence from "the relay holds none".
+  // After the 10040 retry above so a recovered score list still gets its card.
+  const card = provider
+    ? await fetchOne(relay, { kinds: [KIND_CONTACT_CARD], authors: [provider.service], search: INCLUDE_SPAM }, reqOpts('kind 30382'))
+    : null
 
   return {
     writeRelays: writeRelays(relayListEvent) ?? [],
@@ -201,9 +212,14 @@ async function main () {
   console.log(`  through ${relay}\n`)
 
   // The storage chain is independent of the lens chain — they fail separately
-  // — so it rides along instead of costing a seventh round trip afterwards.
-  const hosting = storage(observerHex, relay)
-  const facts = await gather(observerHex, relay, since)
+  // — so they run together. allSettled so an early storage reject cannot become
+  // an unhandled rejection while gather is still in flight.
+  const [factsOutcome, hostingOutcome] = await Promise.allSettled([
+    gather(observerHex, relay, since),
+    storage(observerHex, relay),
+  ])
+  if (factsOutcome.status === 'rejected') throw factsOutcome.reason
+  const facts = factsOutcome.value
   const verdict = assess(facts)
 
   for (const item of verdict.chain) {
@@ -214,7 +230,8 @@ async function main () {
   console.log(`\n  ${remedy.say}`)
   if (remedy.do) console.log(`\n  What to do: ${remedy.do}`)
 
-  const servers = (await hosting)
+  if (hostingOutcome.status === 'rejected') throw hostingOutcome.reason
+  const servers = hostingOutcome.value
   console.log('')
   if (servers.servers.length > 0) {
     console.log(`  Aside - you have ${servers.servers.length} Blossom server(s), so this edition could be published later.`)

@@ -147,11 +147,16 @@ class Relays(
         url: String,
         timeoutMs: Int,
     ) {
+        // Same spelling as fetch/count, so a trailing slash cannot pass one
+        // path and fail the other.
+        val normalized =
+            runCatching { RelayUrlNormalizer.normalize(url).url }
+                .getOrElse { throw UnreachableRelayException(url, it) }
         val httpLike =
             when {
-                url.startsWith("wss://", ignoreCase = true) -> "https://" + url.drop(6)
-                url.startsWith("ws://", ignoreCase = true) -> "http://" + url.drop(5)
-                else -> url
+                normalized.startsWith("wss://", ignoreCase = true) -> "https://" + normalized.drop(6)
+                normalized.startsWith("ws://", ignoreCase = true) -> "http://" + normalized.drop(5)
+                else -> normalized
             }
         val request =
             runCatching { Request.Builder().url(httpLike).build() }

@@ -55,21 +55,24 @@ class ReadinessProbe(
             val anon = async { relays.fetch(searchRelay, rankedProbe(null, since)).size.toLong() }
 
             var relayList = listEvent.await()
+            var scoreList = scoreEvent.await()
             val probeAuthed = authed.await()
             val probeAnon = anon.await()
             // Quartz has no per-REQ transport note the way the skill's `req`
             // does. Re-handshake when emptiness could be transport rather than
-            // account: both probes empty, or link 1 absent while ranked reads
-            // still answered (a timed-out 10002 must not become no-relay-list).
+            // account: both probes empty, or link 1/2 absent while ranked reads
+            // still answered (a timed-out 10002/10040 must not become
+            // no-relay-list / no-score-list).
             if (probeAuthed == 0L && probeAnon == 0L) {
                 relays.requireReachable(searchRelay)
-            } else if (relayList == null) {
+            } else if (relayList == null || scoreList == null) {
                 relays.requireReachable(searchRelay)
-                relayList = one(AdvertisedRelayListEvent.KIND, observer)
+                if (relayList == null) relayList = one(AdvertisedRelayListEvent.KIND, observer)
+                if (scoreList == null) scoreList = one(TrustProviderListEvent.KIND, observer)
             }
 
             val writes = writeRelays(relayList)
-            val provider = rankProvider(scoreEvent.await())
+            val provider = rankProvider(scoreList)
 
             // COUNTs, ONE AT A TIME, and this is not an oversight.
             //
@@ -109,7 +112,7 @@ class ReadinessProbe(
             Readiness.Facts(
                 writeRelays = writes,
                 relayListSeen = relayList != null,
-                scoreListSeen = scoreEvent.await() != null,
+                scoreListSeen = scoreList != null,
                 rankService = provider?.first,
                 rankRelay = provider?.second,
                 scores = scores,
@@ -175,8 +178,9 @@ class ReadinessProbe(
         // enough — a reader's own relays may answer while search is down.
         relays.requireAnyReachable(targets)
         // fetch() returns empty on timeout rather than throwing, so there is no
-        // reliable per-host exception flag. All-empty → re-probe (which names
-        // a host that actually refused) before calling that "no kind 10063".
+        // reliable per-host exception flag. All-empty → confirm the search
+        // relay is still up (one handshake, not another full parallel race)
+        // before calling that "no kind 10063".
         val events =
             coroutineScope {
                 targets
@@ -186,7 +190,7 @@ class ReadinessProbe(
                     .flatten()
             }
         if (events.isEmpty()) {
-            relays.requireAnyReachable(targets)
+            relays.requireReachable(searchRelay)
             return BlossomLookup(seen = false, servers = emptyList())
         }
         val newest = events.maxByOrNull { it.createdAt }!!
@@ -206,7 +210,13 @@ class ReadinessProbe(
      * running the whole readiness chain: two NIP-50 searches and four COUNTs
      * against a shared relay, to read one kind 10002. One fetch answers it.
      */
-    suspend fun writeRelaysOf(observer: String): List<String> = writeRelays(one(AdvertisedRelayListEvent.KIND, observer))
+    suspend fun writeRelaysOf(observer: String): List<String> {
+        // Same conflation as gather: an offline search relay must not look like
+        // "this reader has no write relays" on publish/archive paths that skip
+        // the full readiness chain.
+        relays.requireReachable(searchRelay)
+        return writeRelays(one(AdvertisedRelayListEvent.KIND, observer))
+    }
 
     /**
      * NIP-65 write relays, via quartz.
