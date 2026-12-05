@@ -7,11 +7,14 @@ import {
   parseName,
   headlineOf,
   dekOf,
+  teaserOf,
   firstImageOf,
   socialMetaBlock,
   withSocialMeta,
   stripSocialMeta,
   formatDate,
+  formatRssDate,
+  editionUrl,
   matchSelectors,
   papersIn,
   add,
@@ -19,14 +22,18 @@ import {
   check,
   writeSite,
   renderIndex,
+  renderFeed,
   withFavicon,
   localToday,
   PUBLIC_ORIGIN,
+  FEED_LINK,
+  VERCEL_JSON,
 } from '../scripts/site.mjs'
 
-function paper (file, headline) {
+function paper (file, headline, dek = '') {
+  const dekTag = dek ? `<p class="dek">${dek}</p>` : ''
   return `<!doctype html><html><head><title>The Nostr Observer</title></head>
-<body><h1>The Nostr Observer</h1><h2 class="main-head">${headline}</h2></body></html>`
+<body><h1>The Nostr Observer</h1><h2 class="main-head">${headline}</h2>${dekTag}</body></html>`
 }
 
 function stage () {
@@ -35,9 +42,9 @@ function stage () {
   const dist = join(root, 'dist')
   mkdirSync(editions)
   mkdirSync(dist)
-  writeFileSync(join(editions, 'observer-2026-08-27-1EAF35.html'), paper('x', 'In Goma, Life Without Banks Turns to Bitcoin'))
-  writeFileSync(join(editions, 'observer-2026-08-25-16946F.html'), paper('x', 'First paper of the 25th'))
-  writeFileSync(join(editions, 'observer-2026-08-25-183A1C.html'), paper('x', 'Second paper of the 25th'))
+  writeFileSync(join(editions, 'observer-2026-08-27-1EAF35.html'), paper('x', 'In Goma, Life Without Banks Turns to Bitcoin', 'Shopkeepers settle daily trade over Lightning as cash vanishes.'))
+  writeFileSync(join(editions, 'observer-2026-08-25-16946F.html'), paper('x', 'First paper of the 25th', 'Morning notes from the relays.'))
+  writeFileSync(join(editions, 'observer-2026-08-25-183A1C.html'), paper('x', 'Second paper of the 25th', 'Afternoon follow-up across the desks.'))
   writeFileSync(join(editions, 'corpus.json'), '{"events":[]}')
   writeFileSync(join(editions, 'digest.md'), '# digest')
   return { root, editions, dist }
@@ -252,4 +259,161 @@ test('a headline containing > does not cut its own tag in half', () => {
 test('stripping a tag that owned a line takes the line, not its neighbour', () => {
   const html = '<head>\n  <meta name="description" content="x">\n  <meta charset="utf-8">\n</head>'
   assert.equal(stripSocialMeta(html), '<head>\n  <meta charset="utf-8">\n</head>')
+})
+
+// --- RSS feed ---------------------------------------------------------------
+
+function feedItems (xml) {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
+    const block = m[1]
+    const tag = (name) => block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`))?.[1] ?? ''
+    return {
+      title: tag('title'),
+      link: tag('link'),
+      guid: tag('guid'),
+      pubDate: tag('pubDate'),
+      description: tag('description'),
+    }
+  })
+}
+
+test('formatRssDate emits noon UTC RFC 2822 and rejects invalid dates', () => {
+  assert.equal(formatRssDate('2026-08-27'), 'Thu, 27 Aug 2026 12:00:00 GMT')
+  assert.equal(formatRssDate('2026-02-31'), '')
+  assert.equal(formatRssDate('not-a-date'), '')
+})
+
+test('archive index includes both RSS autodiscovery tag and visible RSS link', () => {
+  const html = renderIndex([
+    { file: 'observer-2026-08-27-1EAF35.html', date: '2026-08-27', code: '1EAF35', headline: 'Lead' },
+  ])
+  assert.ok(html.includes(FEED_LINK))
+  assert.match(html, /<a\b[^>]*href="\/feed\.xml"[^>]*>RSS feed<\/a>/)
+})
+
+test('feed contains only published editions, ordered newest first, with canonical URL as GUID', () => {
+  const { editions, dist } = stage()
+  add(editions, dist, ['16946F'])
+  assert.equal(existsSync(join(dist, 'feed.xml')), true)
+  assert.equal(check(dist).ok, true)
+
+  const initialXml = readFileSync(join(dist, 'feed.xml'), 'utf8')
+  const initialItems = feedItems(initialXml)
+  assert.equal(initialItems.length, 1)
+  assert.equal(initialItems[0].title, 'First paper of the 25th')
+  assert.equal(initialItems[0].description, 'Morning notes from the relays.')
+  assert.equal(initialItems[0].pubDate, 'Tue, 25 Aug 2026 12:00:00 GMT')
+  assert.equal(initialItems[0].link, editionUrl('observer-2026-08-25-16946F.html'))
+  assert.equal(initialItems[0].guid, editionUrl('observer-2026-08-25-16946F.html'))
+  assert.ok(!initialXml.includes('1EAF35'), 'unpublished editions must not leak into feed.xml')
+  assert.ok(!initialXml.includes('183A1C'), 'unpublished editions must not leak into feed.xml')
+
+  // Publishing a newer edition adds exactly one item at the top.
+  add(editions, dist, ['1EAF35'])
+  const updatedXml = readFileSync(join(dist, 'feed.xml'), 'utf8')
+  const updatedItems = feedItems(updatedXml)
+  assert.equal(updatedItems.length, 2)
+  assert.deepEqual(
+    updatedItems.map((i) => i.guid),
+    [
+      editionUrl('observer-2026-08-27-1EAF35.html'),
+      editionUrl('observer-2026-08-25-16946F.html'),
+    ],
+  )
+  assert.equal(updatedItems[0].title, 'In Goma, Life Without Banks Turns to Bitcoin')
+  assert.equal(updatedItems[0].description, 'Shopkeepers settle daily trade over Lightning as cash vanishes.')
+  assert.equal(updatedItems[0].pubDate, 'Thu, 27 Aug 2026 12:00:00 GMT')
+  assert.ok(updatedXml.includes(`<guid isPermaLink="true">${editionUrl('observer-2026-08-27-1EAF35.html')}</guid>`))
+  assert.ok(updatedXml.includes(`<atom:link href="${PUBLIC_ORIGIN}/feed.xml" rel="self" type="application/rss+xml"/>`))
+  assert.ok(updatedXml.includes('<lastBuildDate>Thu, 27 Aug 2026 12:00:00 GMT</lastBuildDate>'))
+})
+
+test('republishing a corrected edition preserves its GUID and item count', () => {
+  const { editions, dist } = stage()
+  add(editions, dist, ['1EAF35'])
+  const before = feedItems(readFileSync(join(dist, 'feed.xml'), 'utf8'))
+  assert.equal(before.length, 1)
+
+  // Correct the edition headline and dek in editions/, then republish it.
+  writeFileSync(
+    join(editions, 'observer-2026-08-27-1EAF35.html'),
+    paper('x', 'In Goma, Merchants Turn to Bitcoin — Corrected', 'Updated teaser after editorial correction.'),
+  )
+  add(editions, dist, ['1EAF35'])
+  const after = feedItems(readFileSync(join(dist, 'feed.xml'), 'utf8'))
+  assert.equal(after.length, 1)
+  assert.equal(after[0].guid, before[0].guid)
+  assert.equal(after[0].link, before[0].link)
+  assert.equal(after[0].title, 'In Goma, Merchants Turn to Bitcoin — Corrected')
+  assert.equal(after[0].description, 'Updated teaser after editorial correction.')
+
+  // Re-running writeSite (redeployment) keeps the feed identical.
+  const xmlBefore = readFileSync(join(dist, 'feed.xml'), 'utf8')
+  writeSite(dist)
+  assert.equal(readFileSync(join(dist, 'feed.xml'), 'utf8'), xmlBefore)
+})
+
+test('removing an edition removes it from feed.xml', () => {
+  const { editions, dist } = stage()
+  add(editions, dist, ['2026-08-25'])
+  assert.equal(feedItems(readFileSync(join(dist, 'feed.xml'), 'utf8')).length, 2)
+
+  remove(dist, ['16946F'])
+  const items = feedItems(readFileSync(join(dist, 'feed.xml'), 'utf8'))
+  assert.equal(items.length, 1)
+  assert.equal(items[0].guid, editionUrl('observer-2026-08-25-183A1C.html'))
+})
+
+test('empty shelf still writes a valid empty RSS feed', () => {
+  const { dist } = stage()
+  writeSite(dist)
+  const xml = readFileSync(join(dist, 'feed.xml'), 'utf8')
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
+  assert.ok(xml.includes('<rss version="2.0"'))
+  assert.equal(feedItems(xml).length, 0)
+  assert.equal(xml.includes('<lastBuildDate>'), false)
+  assert.equal(check(dist).ok, true)
+})
+
+test('HTML typographic entities decode cleanly and XML special characters are escaped', () => {
+  const html = `<!doctype html><html><head><title>T</title></head><body>
+    <h2 class="lead-head">How Little &ldquo;Zero Data&rdquo; &amp; &lt;Privacy&gt; Mean</h2>
+    <p class="dek">A hole stayed live &mdash; and &apos;trust&apos; broke.</p>
+  </body></html>`
+  assert.equal(headlineOf(html), 'How Little \u201CZero Data\u201D & <Privacy> Mean')
+  assert.equal(dekOf(html), "A hole stayed live \u2014 and 'trust' broke.")
+
+  const xml = renderFeed([
+    {
+      file: 'observer-2026-11-28-26349C.html',
+      date: '2026-11-28',
+      code: '26349C',
+      headline: headlineOf(html),
+      teaser: teaserOf(html),
+    },
+  ], 'https://shelf.example/')
+
+  const items = feedItems(xml)
+  assert.equal(items.length, 1)
+  assert.equal(items[0].title, 'How Little \u201CZero Data\u201D &amp; &lt;Privacy&gt; Mean')
+  assert.equal(items[0].description, 'A hole stayed live \u2014 and &apos;trust&apos; broke.')
+  assert.equal(items[0].guid, 'https://shelf.example/observer-2026-11-28-26349C.html')
+  assert.ok(xml.includes('<link>https://shelf.example/</link>'))
+  assert.ok(!xml.includes('&ldquo;') && !xml.includes('&mdash;'))
+})
+
+test('teaserOf falls back to the opening paragraph when an edition has no dek', () => {
+  const html = `<!doctype html><html><body>
+    <article>
+      <h2 class="lead-head">Lead Story</h2>
+      <p class="first">Opening paragraph with <a href="https://jumble.social/notes/x">citation</a>.</p>
+    </article>
+  </body></html>`
+  assert.equal(teaserOf(html), 'Opening paragraph with citation.')
+})
+
+test('vercel.json serves feed.xml with RSS content type', () => {
+  const feedRule = VERCEL_JSON.headers.find((h) => h.source === '/feed.xml')
+  assert.ok(feedRule)
+  assert.ok(feedRule.headers.some((h) => h.key === 'Content-Type' && h.value === 'application/rss+xml; charset=utf-8'))
 })

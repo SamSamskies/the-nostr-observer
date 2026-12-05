@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Nostr Observer — editions</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="The Nostr Observer" href="/feed.xml">
   <style>
     :root {
       color-scheme: light;
@@ -22,9 +23,16 @@
     }
     .wrap { max-width: 52rem; margin: 0 auto; padding: 28px 22px 72px; }
     .folio {
+      display: flex; justify-content: space-between; align-items: baseline;
+      flex-wrap: wrap; gap: 6px 12px;
       font-family: var(--util); font-size: .72rem; letter-spacing: .14em;
       text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px;
     }
+    .folio a.feed {
+      color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule);
+    }
+    .folio a.feed:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .folio a.feed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .masthead {
       border-top: 5px solid var(--ink); border-bottom: 1px solid var(--ink);
       padding: 18px 0 14px; text-align: center;
@@ -70,7 +78,10 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="folio">99 editions to press</div>
+    <div class="folio">
+      <span>99 editions to press</span>
+      <a class="feed" href="/feed.xml">RSS feed</a>
+    </div>
     <header class="masthead">
       <h1><span class="the">The</span> Nostr Observer</h1>
       <p class="motto">The editions that went to press</p>
@@ -123,7 +134,7 @@
         <a href="observer-2026-11-28-26349C.html">
           <span class="when">Saturday, November 28, 2026</span>
           <span class="code">26349C</span>
-          <span class="hed">Two Million Canary Prompts Expose How Little &amp;ldquo;Zero Data Retention&amp;rdquo; Means</span>
+          <span class="hed">Two Million Canary Prompts Expose How Little “Zero Data Retention” Means</span>
         </a>
       </li>
       <li>

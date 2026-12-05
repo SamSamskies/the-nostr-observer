@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>The Nostr Observer</title>
+    <link>https://thenostrobserver.vercel.app/</link>
+    <description>The editions of The Nostr Observer that went to press.</description>
+    <language>en</language>
+    <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Cryptography Panic Drives Bitcoin Below $51,000 as Metaplanet Writes an Exit Clause</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-04-05A916.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-04-05A916.html</guid>
+      <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+      <description>An NSA post-quantum advisory and rumors of broken elliptic curves triggered Bitcoin’s sharpest selloff in four years, even as researchers insisted nothing was broken and Metaplanet wrote itself a 15% exit clause.</description>
+    </item>
+    <item>
+      <title>Cryptography Panic Rattles Bitcoin to $52,770 as Builders Shrug Off ‘Q-Rekt’ Alarm</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-03-C35149.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-03-C35149.html</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Reports that AI labs warned against cracking encryption collided with a slide to $52,770, post-quantum rollouts from Tailscale and Blockstream, and a chorus of gallows humor.</description>
+    </item>
+    <item>
+      <title>Warren Buffett, Bitcoin’s Most Famous Skeptic, Dies at 96</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-02-45F8FC.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-02-45F8FC.html</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Berkshire Hathaway’s chairman leaves behind a half-century of patient capitalism and eight of Bitcoin’s most famous obituaries, as the network trades near $59,540 ahead of next week’s Federal Reserve meeting.</description>
+    </item>
+    <item>
+      <title>Anthropic’s Lattice Papers Shake Rumour Mills, Leave Deployed Crypto Intact</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-01-EF72C1.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-01-EF72C1.html</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A sixty-four-character hash moved markets before four formalised papers appeared; cryptographers say NIST’s post-quantum standards remain well out of reach.</description>
+    </item>
+    <item>
+      <title>Bitcoin Reclaims $60,000 After Record ETF Outflows as Liquid Sidechain Sees 75% Supply Exodus</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-30-4441E6.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-30-4441E6.html</guid>
+      <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Bitcoin crawls back over $60,000 after its worst month of spot ETF outflows on record, while roughly 3,467 BTC exit the Liquid sidechain overnight and Lightning channels double in size.</description>
+    </item>
+    <item>
+      <title>A $5.9 Billion Bank Failure and the Cost of Taking Numbers on Faith</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-29-487326.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-29-487326.html</guid>
+      <pubDate>Sun, 29 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Regulators shut Indiana’s United Fidelity Bank over the holiday weekend at a $1.83 billion cost to the deposit fund—landing fourteen years to the day after Bitcoin’s first halving.</description>
+    </item>
+    <item>
+      <title>Two Million Canary Prompts Expose How Little “Zero Data Retention” Means</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-28-26349C.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-28-26349C.html</guid>
+      <pubDate>Sat, 28 Nov 2026 12:00:00 GMT</pubDate>
+      <description>A five-month Dragos sting catches three breached AI providers, prompt-reading resellers, and a lab scraping private URLs — as 1Password, Colorado&apos;s digital ID wallet, and public Electrum servers suffer fresh compromises.</description>
+    </item>
+    <item>
+      <title>The Exit Goes on File as Self-Custody Faces a Split Europe and an Active Electrum Exploit</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-27-18DA0C.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-27-18DA0C.html</guid>
+      <pubDate>Fri, 27 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Bern approves fifty-seven unnamed states for 2028 crypto tax reporting as Paris rejects a self-custody registry and malicious Electrum servers actively drain wallets.</description>
+    </item>
+    <item>
+      <title>A Thousand Mines Hijacked in One Second as Unencrypted Plumbing Fails Around a Sound Chain</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-26-89F2C1.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-26-89F2C1.html</guid>
+      <pubDate>Thu, 26 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Braiins traces a three-week BGP hijacking campaign over unencrypted Stratum V1 that diverted up to 1.9 EH/s across more than a thousand European sites in a single second, as wallet rebroadcast leaks and bogus Electrum servers expose the unauthenticated plumbing around Bitcoin.</description>
+    </item>
+    <item>
+      <title>Five Years, Forty Bits: Coldcard Traces 1,779 BTC Theft to One Build Flag</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-25-D46E14.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-25-D46E14.html</guid>
+      <pubDate>Wed, 25 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Coinkite’s 18-page incident report traces roughly 1,779 BTC in thefts to a single silent firmware build flag that survived five years and fifteen audits—just as rogue Electrum proxies and a French holder register tighten the screws on self-custody.</description>
+    </item>
+    <item>
+      <title>Wall Street Roars Back for Jensen Huang; Bitcoin Fades to $60,000 and an Eighty-Cent Rule</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-24-967E6E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-24-967E6E.html</guid>
+      <pubDate>Tue, 24 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Nvidia’s board reversed itself after consulting Washington, sending the Nasdaq up 6.5%—while bitcoin gave back its $64,500 spike and the CFTC priced it at a 20% reserve haircut.</description>
+    </item>
+    <item>
+      <title>Thin Fiat Books Crack as Kraken’s Loonie Market Drops to C$24,250</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-23-7B8E0A.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-23-7B8E0A.html</guid>
+      <pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Kraken’s Canadian-dollar order book plunged to C$24,250 on Saturday morning while the U.S. dollar book held $57,700, underscoring a week in which gold, equities, and bitcoin fell together.</description>
+    </item>
+    <item>
+      <title>Every Loss This Week Needed Someone Else’s Key</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-22-89C45B.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-22-89C45B.html</guid>
+      <pubDate>Sun, 22 Nov 2026 12:00:00 GMT</pubDate>
+      <description>A $12 million bridge drain, a Nasdaq-listed ether loan without a human negotiator, and sovereign gold flights all land on the same seam: the moment an asset’s control crosses to another party’s signature.</description>
+    </item>
+    <item>
+      <title>AI Selloff Pulls Bitcoin Below $58,000 as the ‘58k Gang’ Reconvenes</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-21-653741.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-21-653741.html</guid>
+      <pubDate>Sat, 21 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Anthropic’s post-IPO slide drags global tech shares into their worst week since 2020, pulling bitcoin under $58,000 and prompting a tongue-in-cheek reunion across Nostr.</description>
+    </item>
+    <item>
+      <title>Nineteen Cents and a $541 Million Exit</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-20-C54FB3.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-20-C54FB3.html</guid>
+      <pubDate>Fri, 20 Nov 2026 12:00:00 GMT</pubDate>
+      <description>OKX perpetuals priced Anthropic’s $2 trillion Nasdaq debut to within nineteen cents, even as BlackRock’s IBIT suffered a record $541 million outflow and bitcoin slipped below $62,000.</description>
+    </item>
+    <item>
+      <title>Emergency Patches and Node Breaches Test Custody</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-19-48D222.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-19-48D222.html</guid>
+      <pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate>
+      <description>NGINX2Root forces an emergency BTCPay Server patch as a Contabo-hosted Samourai fundraiser node is drained and Trezor discloses a 27,000-order shipping leak.</description>
+    </item>
+    <item>
+      <title>Six Words Inside Frankfurt: How Revenue Outran the Rules at Deutsche Bank</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-18-39E0BC.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-18-39E0BC.html</guid>
+      <pubDate>Wed, 18 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Fifteen million leaked Deutsche Bank documents describe an institution where compliance was a cost centre and revenue was the point.</description>
+    </item>
+    <item>
+      <title>The Walls Around the Wire</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-17-204952.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-17-204952.html</guid>
+      <pubDate>Tue, 17 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Central banks tighten transfer caps and declare outside balances suspect as traditional retail rails stumble.</description>
+    </item>
+    <item>
+      <title>One Login, Thirteen Exahash: How a Cloud Console Hijacked Sixty-Four Thousand ASICs</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-16-CBE667.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-16-CBE667.html</guid>
+      <pubDate>Mon, 16 Nov 2026 12:00:00 GMT</pubDate>
+      <description>A credential compromise inside Luxor&apos;s Commander dashboard redirected 1.4 percent of Bitcoin’s total hashrate to OCEAN; while racks hummed and power bills mounted, non-custodial accounting settled the damage in public.</description>
+    </item>
+    <item>
+      <title>The Soldering Iron and the Inference Engine</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-15-4740AD.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-15-4740AD.html</guid>
+      <pubDate>Sun, 15 Nov 2026 12:00:00 GMT</pubDate>
+      <description>While digital runners scramble over custom GPU inference pipelines, builders on the ground turn to push buttons, pickle jars, and irreversible payments.</description>
+    </item>
+    <item>
+      <title>The Ground Stop and the Patient Operator</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-14-7C4330.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-14-7C4330.html</guid>
+      <pubDate>Sat, 14 Nov 2026 12:00:00 GMT</pubDate>
+      <description>When central systems stumble and demand billions, sovereign node keepers quietly audit the silent drives under their desks.</description>
+    </item>
+    <item>
+      <title>Huang Steps Down at Nvidia as Bitcoin Breaks $70,000</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-13-84E9F6.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-13-84E9F6.html</guid>
+      <pubDate>Fri, 13 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Four days after backing its founder, Nvidia’s board accepted Jensen Huang’s immediate resignation—rattling tech shares just as $1.3 billion in crypto liquidations, MSCI index deletions, and a $165 million collateral squeeze hit Bitcoin’s price.</description>
+    </item>
+    <item>
+      <title>The Index Was the Buyer</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-12-599F98.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-12-599F98.html</guid>
+      <pubDate>Thu, 12 Nov 2026 12:00:00 GMT</pubDate>
+      <description>MSCI drops Strategy from its global equity benchmarks at the close of November, forcing $1.6 billion in passive index-fund sales and puncturing the premium that financed the corporate treasury machine.</description>
+    </item>
+    <item>
+      <title>Your Stuff, Your Server, in Your Pocket: Architects Chart Mobile Media Relays</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-11-4DB699.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-11-4DB699.html</guid>
+      <pubDate>Wed, 11 Nov 2026 12:00:00 GMT</pubDate>
+      <description>In an era of cloud consolidation and mobile fragility, protocol builders and system designers argue for hosting personal media directly on pocket hardware and decoupling identity from servers.</description>
+    </item>
+    <item>
+      <title>Agentic Commerce Settles Over Lightning as Autonomous AI Queries APIs</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-10-039452.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-10-039452.html</guid>
+      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Case studies demonstrate software agents receiving HTTP 402 invoices and purchasing data in sub-second settlements without accounts or cards.</description>
+    </item>
+    <item>
+      <title>Emergency Shutdown Ordered as Attacks Strike LNbits</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-09-31BBDA.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-09-31BBDA.html</guid>
+      <pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Node operators worldwide sever connections following a wave of targeted fund withdrawals on self-hosted LNbits instances.</description>
+    </item>
+    <item>
+      <title>Six Doors Close Around a Silent Ledger</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-08-4B0F19.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-08-4B0F19.html</guid>
+      <pubDate>Sun, 08 Nov 2026 12:00:00 GMT</pubDate>
+      <description>As exchanges scramble under historic thefts, European account closures, and federal cutoff orders, the Bitcoin settlement layer hums along at two sats per vbyte.</description>
+    </item>
+    <item>
+      <title>The Mailbox Exchange: When Permission Fails, Custody Turns Into an Email Queue</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-07-E1CD38.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-07-E1CD38.html</guid>
+      <pubDate>Sat, 07 Nov 2026 12:00:00 GMT</pubDate>
+      <description>South Korean exchange GOPAX shuts down deposits and trading to turn withdrawals into a manual email queue; Gnosis Pay cards leak linked wallets; and developers respond with self-custodial Ark rails and Bluetooth mesh.</description>
+    </item>
+    <item>
+      <title>Sixteen Hours Is Not a Week: When Layer-2 Speeds Up, Timelocks Shrink and Custody Re-Prices</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-06-4B2E41.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-06-4B2E41.html</guid>
+      <pubDate>Fri, 06 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Base flips its block cadence tenfold without consent, shortening seven-day timelocks into sixteen hours; Zcash itemizes its emission curve to eight decimal places; and a central bank intervention in Paraguay locks three million out of their accounts.</description>
+    </item>
+    <item>
+      <title>Announced Is Not Executable: As Washington Flips and Binance Bleeds $6B, Bitcoin Trades on Cold Arithmetic</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-05-C8231D.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-05-C8231D.html</guid>
+      <pubDate>Thu, 05 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Between a $176 million super PAC campaign losing the House committee that writes crypto law and North Korean hackers draining billions in twenty minutes, the tape delivered a quiet paradox: the only asset that cannot be frozen rallied to $80,504.</description>
+    </item>
+    <item>
+      <title>The Wrapper Is the Risk: As Bank Freezes Strike Paraguay, Failures Trace to Custodial Promises Rather Than Cryptography</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-04-B79C79.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-04-B79C79.html</guid>
+      <pubDate>Wed, 04 Nov 2026 12:00:00 GMT</pubDate>
+      <description>From a 3 a.m. bank seizure freezing three million accounts in Paraguay to a $4.5 million lending pool backed by $1.72 in cash, recent catastrophes expose the structural vulnerabilities of custodial promises layered over bearer assets.</description>
+    </item>
+    <item>
+      <title>The Default Is Consent: From Arbitrum to Freezers, Infrastructure Overrides Test Self-Custody</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-03-FB6BDE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-03-FB6BDE.html</guid>
+      <pubDate>Tue, 03 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Hackers drain $40M across ten blockchains at Brazil&apos;s Mercado Bitcoin following the Binance breach, as an Arbitrum council override and grocery freezer exploits expose the limits of automated infrastructure.</description>
+    </item>
+    <item>
+      <title>BTCPay Server Orders Emergency Shutdown After Hot Wallets Swept</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-02-3E5DA7.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-02-3E5DA7.html</guid>
+      <pubDate>Mon, 02 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Merchants urged to take payment nodes offline immediately as founder Nicolas Dorier links compromises to pre-2.4.2 deployments; exploit underscores the operational boundary of self-custody.</description>
+    </item>
+    <item>
+      <title>Latin American Summit Marks 18 Years of the Bitcoin Whitepaper</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-11-01-9F49B8.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-11-01-9F49B8.html</guid>
+      <pubDate>Sun, 01 Nov 2026 12:00:00 GMT</pubDate>
+      <description>LABITCONF 2026 closes in Buenos Aires as communities celebrate Satoshi&apos;s release, weigh decentralized education blueprints, and reflect on financial autonomy.</description>
+    </item>
+    <item>
+      <title>The Billion-Dollar Signing Machine</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-31-95B3A6.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-31-95B3A6.html</guid>
+      <pubDate>Sat, 31 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Dropping IPv4 packets with IP options keeps hosts alive against remote execution.</description>
+    </item>
+    <item>
+      <title>Billions Drained in Twenty Minutes as Centralised Exchanges Face Reckoning</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-30-A647A4.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-30-A647A4.html</guid>
+      <pubDate>Fri, 30 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Unprecedented hot-wallet outflows spark multi-billion freeze actions and revive the timeless case for self-sovereignty.</description>
+    </item>
+    <item>
+      <title>The Patch Is Not the Upgrade: Core Fixes Three Memory Bugs, but 96% of Nodes Lag Behind</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-29-067508.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-29-067508.html</guid>
+      <pubDate>Thu, 29 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Discovery to disclosure took five days without an embargo, but code moves faster than operators: half the network still runs version 31.1.0.</description>
+    </item>
+    <item>
+      <title>Datavault AI Discloses Frozen Bitcoin at Custodian Biconomy as Audit Wipes $92 Million From Corporate Balance Sheet</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-28-6E4ECC.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-28-6E4ECC.html</guid>
+      <pubDate>Wed, 28 Oct 2026 12:00:00 GMT</pubDate>
+      <description>SEC Form 8-K reveals 837 coins trapped in Singapore since June; audit committee concludes unwithdrawable holdings never qualified as company assets under GAAP.</description>
+    </item>
+    <item>
+      <title>Legacy E-Commerce Database Migrations Fuel Phishing Surge Against Hardware Wallet Holders</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-27-987E5C.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-27-987E5C.html</guid>
+      <pubDate>Tue, 27 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Foundation reports over 23,000 deceptive emails sent via Mailgun and Google Workspace after unpurged WooCommerce tables survived database upgrades; seed phrases and physical devices remain intact across the industry.</description>
+    </item>
+    <item>
+      <title>Compromised Cloudflare Key Triggers Phishing Wave Aimed at Hardware Wallet Holders</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-26-295113.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-26-295113.html</guid>
+      <pubDate>Mon, 26 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Foundation revokes Cloudflare access credentials after malicious emails impersonating the hardware maker circulate, alleging tampered display modules while hardware and funds remain intact.</description>
+    </item>
+    <item>
+      <title>The Moat Is One Month Wide: When a Weekend Flurry Liquidates $800 Million</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-25-214B9B.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-25-214B9B.html</guid>
+      <pubDate>Sun, 25 Oct 2026 12:00:00 GMT</pubDate>
+      <description>A two-thirds-of-a-percent dip in bitcoin wipes out hundreds of millions in overleveraged positions, while tectonic shifts in artificial intelligence and energy baseload reprice the frontier.</description>
+    </item>
+    <item>
+      <title>Two Days to Fix, Six Months to Tell: Core Ends Secrecy on Readily Found Bugs</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-24-0DA0FE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-24-0DA0FE.html</guid>
+      <pubDate>Sat, 24 Oct 2026 12:00:00 GMT</pubDate>
+      <description>As machine review lowers the cost of rediscovery toward zero, maintaining a year-long embargo no longer protects operators—it merely withholds the patch.</description>
+    </item>
+    <item>
+      <title>In the Shadow of Breaches and Mandates, Sovereigns Quietly Shore Up the Stack</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-23-A56859.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-23-A56859.html</guid>
+      <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
+      <description>While infrastructure providers wobble and states draft decrees against peer-to-peer exchange, node operators and client developers roll out quiet, uncompromised maintenance.</description>
+    </item>
+    <item>
+      <title>The Spy Beneath the Screen</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-22-577071.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-22-577071.html</guid>
+      <pubDate>Thu, 22 Oct 2026 12:00:00 GMT</pubDate>
+      <description>When a genuine secure element confirms authenticity, but a rogue cellular implant sniffs recovery words directly from the display bus.</description>
+    </item>
+    <item>
+      <title>Builders in a Bear Market</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-21-50E1C4.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-21-50E1C4.html</guid>
+      <pubDate>Wed, 21 Oct 2026 12:00:00 GMT</pubDate>
+      <description>At Happy Valley Brewing Company, Nostr developers face down slow growth with working software, web-of-trust search, and an alliance against platform giants.</description>
+    </item>
+    <item>
+      <title>Sovereignty at the Counter: While German Banks Sell Locked IOUs, Plebs Mint Cash for the Street</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-20-A7A75E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-20-A7A75E.html</guid>
+      <pubDate>Tue, 20 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Sparkasse opens €0.99 custodial orders that cannot leave DekaBank, Foundation achieves reproducible binary verification, and physical bearer cards put Sats into hands without apps.</description>
+    </item>
+    <item>
+      <title>The Key You Never Kept: UpdraftCentral Breach Exposes 4M Sites to Silent Backdoors</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-19-2A9D04.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-19-2A9D04.html</guid>
+      <pubDate>Mon, 19 Oct 2026 12:00:00 GMT</pubDate>
+      <description>An active attack using leaked UpdraftCentral signing keys installs administrative backdoors on WordPress sites, as sovereign builders demonstrate reproducible code and local control.</description>
+    </item>
+    <item>
+      <title>The Post-Coding Frontier: Clankers, Vibe Coding, and the Question of Taste</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-18-AAC1F6.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-18-AAC1F6.html</guid>
+      <pubDate>Sun, 18 Oct 2026 12:00:00 GMT</pubDate>
+      <description>As generative agents churn out code at industrial volume, software builders and artists wrestle with the divide between disposable slop and enduring human discernment.</description>
+    </item>
+    <item>
+      <title>The Artisan&apos;s Road: Software as Craftsmanship</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-17-5FC0CE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-17-5FC0CE.html</guid>
+      <pubDate>Sat, 17 Oct 2026 12:00:00 GMT</pubDate>
+      <description>As generative tools churn out disposable code, engineers and makers turn back to the singular: custom digital tailoring, woodworking with hand tools, and sourdough that cannot be rushed.</description>
+    </item>
+    <item>
+      <title>The Screen Was Listening: Cellular Implants Inside Resold Ledgers</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-16-C79097.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-16-C79097.html</guid>
+      <pubDate>Fri, 16 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Where the foam padding behind a Ledger Nano X screen should sit, tampered units bought through a Southeast Asian reseller carried a scraped microcontroller, a cellular modem and a custom antenna wired straight into the display lines.</description>
+    </item>
+    <item>
+      <title>Lightning Network Under Pressure as Node Exploits and Infrastructure Breaches Strike in Tandem</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-15-ADBEA5.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-15-ADBEA5.html</guid>
+      <pubDate>Thu, 15 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Core Lightning operators scramble to patch dual-funding and splice flaws while custodial systems trace funds to a single persistent adversary.</description>
+    </item>
+    <item>
+      <title>The Myth of the Billion-User Toy: Fiatjaf on Key Sharding, Dumbphones, and Scaling Illusions</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-14-D61DD2.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-14-D61DD2.html</guid>
+      <pubDate>Wed, 14 Oct 2026 12:00:00 GMT</pubDate>
+      <description>As alternative networks either stall at pet-project scale or centralize to survive, protocol architect fiatjaf challenges key custody orthodoxy and calls for vibecoded hardware over endless software churn.</description>
+    </item>
+    <item>
+      <title>The Cellular Implant in the Screen: Why the Attack on Hardware Signers Changes Self-Custody Forever</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-13-B237BB.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-13-B237BB.html</guid>
+      <pubDate>Tue, 13 Oct 2026 12:00:00 GMT</pubDate>
+      <description>As security teardowns reveal cellular modems soldered into display lines to harvest 24-word recovery seeds, protocol architects declare a watershed moment: single-vendor setups must give way to multi-vendor multisig.</description>
+    </item>
+    <item>
+      <title>The Hardware Wallet Reckoning: Dissecting the Cellular Implant That Siphoned $90 Million</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-12-F6C905.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-12-F6C905.html</guid>
+      <pubDate>Mon, 12 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Following the revelation of a secondary cellular circuit board soldered behind the screens of Ledger Nano X devices in Southeast Asia, the self-custody ecosystem grapples with the catastrophic reality of supply chain interception.</description>
+    </item>
+    <item>
+      <title>Supply Chain Compromise: Ledger Confirms Hardware Implant Stole Recovery Phrases from Nano X</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-11-4D1588.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-11-4D1588.html</guid>
+      <pubDate>Sun, 11 Oct 2026 12:00:00 GMT</pubDate>
+      <description>A custom cellular sub-board intercepted 24-word recovery phrases directly off the screen at setup while passing cryptographic authenticity checks; the disclosure intensifies debate over cold storage security and physical custody.</description>
+    </item>
+    <item>
+      <title>The Mesh Under Siege and the Unbroken Wire</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-09-393EB1.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-09-393EB1.html</guid>
+      <pubDate>Fri, 09 Oct 2026 12:00:00 GMT</pubDate>
+      <description>App store crackdowns in Delhi collide with the resilience of local Bluetooth relays as sovereign communications mature across the globe.</description>
+    </item>
+    <item>
+      <title>The Relay Operator Who Banned His Own Phone</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-08-55D39E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-08-55D39E.html</guid>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+      <description>A routine mobile check of nos.lol tripped automated rate limits; an audit of popular clients revealed a hundredfold spread in protocol economy.</description>
+    </item>
+    <item>
+      <title>India Pulls BitChat Following Delhi Blackouts as Sovereign Mesh Networks Rise</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-07-0A41F3.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-07-0A41F3.html</guid>
+      <pubDate>Wed, 07 Oct 2026 12:00:00 GMT</pubDate>
+      <description>After telecommunications blackouts during Delhi protests, the Indian government ordered the peer-to-peer Bluetooth mesh app BitChat purged from mobile app stores—spurring a fresh surge in direct APK distribution and blueprints for solar-powered mountain relays.</description>
+    </item>
+    <item>
+      <title>Amethyst v1.17 Ships MLS Group Encryption as Sovereign Chat Ecosystem Surges</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-06-9CAA1F.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-06-9CAA1F.html</guid>
+      <pubDate>Tue, 06 Oct 2026 12:00:00 GMT</pubDate>
+      <description>With the arrival of Cordn for group messaging and Concord community governance, alongside simultaneous releases of Soapbox&apos;s Armada and hodlbod&apos;s Flotilla, Nostr clients are expanding from broadcast timelines into full sovereign communications platforms.</description>
+    </item>
+    <item>
+      <title>Post-Quantum Nostr Proposed as Soft Fork: Quantum Signatures Packed into Legacy Envelopes</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-05-E4414D.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-05-E4414D.html</guid>
+      <pubDate>Mon, 05 Oct 2026 12:00:00 GMT</pubDate>
+      <description>By embedding quantum-resistant keys and signatures within reserved event tags, clients and relays can transition asynchronously without breaking legacy software or requiring coordinated protocol upgrades.</description>
+    </item>
+    <item>
+      <title>Blink Discloses Admin Tool Breach, Reimburses Users, and Offers 50% Bounty on Stolen Bitcoin</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-04-22382A.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-04-22382A.html</guid>
+      <pubDate>Sun, 04 Oct 2026 12:00:00 GMT</pubDate>
+      <description>An attacker leveraged stacked permission flaws in inherited support software to drain 6.61 BTC from 24 accounts; Blink contained the breach in fifteen minutes, restored balances from shareholder reserves, and set a 3.3 BTC bounty for fund recovery and circular economies.</description>
+    </item>
+    <item>
+      <title>Five Years After the First Cup in Prague, Ecash Reaches for Default Bitcoin Privacy</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-03-8EE8AA.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-03-8EE8AA.html</guid>
+      <pubDate>Sat, 03 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Half a decade after an experimental MiniMint transaction bought coffee at Paralelní Polis, federated ecash moves from anniversary reflection to protocol hardening across multiple independent codebases.</description>
+    </item>
+    <item>
+      <title>Two Kinds, One Timeline: As Kind 1111 Splits the Conversation, Nostr Debates Breaking User Space</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-02-18BA47.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-02-18BA47.html</guid>
+      <pubDate>Fri, 02 Oct 2026 12:00:00 GMT</pubDate>
+      <description>With major clients already defaulting to NIP-22 comments for notes, invisible threads multiply across the network — forcing a decision on whether to unify threading or protect legacy clients.</description>
+    </item>
+    <item>
+      <title>Parliament Rebuffs Chat Control as Devs Build for the Mesh</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-10-01-E61281.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-10-01-E61281.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 GMT</pubDate>
+      <description>European Parliament blocks Council deal on Chat Control mass scanning as protocol developers push mesh and offline communications beyond state borders.</description>
+    </item>
+    <item>
+      <title>A Relay Learns to Say No</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-30-81D5D6.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-30-81D5D6.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 GMT</pubDate>
+      <description>After repeated outages at nos.lol, its operator reports that a small change inside the relay held back millions of junk read requests.</description>
+    </item>
+    <item>
+      <title>Europe’s Chat-Scanning Law Reaches Its Last Room</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-29-637310.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-29-637310.html</guid>
+      <pubDate>Tue, 29 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Patrick Breyer counts down to a Tuesday-evening trilog on Chat Control, while the rest of the feed files its own evidence about who gets to read your messages.</description>
+    </item>
+    <item>
+      <title>Desktop Sovereignty: Nostr Moves Into the Operating System</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-28-38AB79.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-28-38AB79.html</guid>
+      <pubDate>Mon, 28 Sep 2026 12:00:00 GMT</pubDate>
+      <description>With Opal placing a background signing bunker into the Linux desktop bar and Carnelian wiring Omawrite straight to relays, protocol integration breaks out of the browser silo.</description>
+    </item>
+    <item>
+      <title>The Discipline of Code: Engineering Backlash Meets Tiling Terminals</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-27-F39E00.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-27-F39E00.html</guid>
+      <pubDate>Sun, 27 Sep 2026 12:00:00 GMT</pubDate>
+      <description>As engineers push back against the tide of LLM-generated complexity, terminal minimalism and voluntary protocol conventions find fresh momentum across the network.</description>
+    </item>
+    <item>
+      <title>The Sovereign Pocket: From Local Model Weights to Unchained Keys</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-26-A7FC2C.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-26-A7FC2C.html</guid>
+      <pubDate>Sat, 26 Sep 2026 12:00:00 GMT</pubDate>
+      <description>As phone-grade quantizations bring frontier intelligence offline, protocol builders double down on hardware bunkers and revocable thresholds to keep keys sovereign.</description>
+    </item>
+    <item>
+      <title>When the App Goes Offline: Sovereign Exits and Rebuilt Hatches</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-25-AEF8DE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-25-AEF8DE.html</guid>
+      <pubDate>Fri, 25 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Blitz releases an open-source recovery tool, self-hosters benchmark UmbrelOS 2.0, and developers push back against walled ecosystems with sovereign infrastructure.</description>
+    </item>
+    <item>
+      <title>The Terminal Takes the Firehose</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-24-202316.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-24-202316.html</guid>
+      <pubDate>Thu, 24 Sep 2026 12:00:00 GMT</pubDate>
+      <description>A debate on whether value-for-value and non-rivalrous goods can protect the labor of creative production.</description>
+    </item>
+    <item>
+      <title>AI Models Flood the Wire; Protocols Draw the Line</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-23-FE5705.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-23-FE5705.html</guid>
+      <pubDate>Wed, 23 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Cloud platforms announce fresh flagship models while sovereign developers look for ways to keep software accountable.</description>
+    </item>
+    <item>
+      <title>Walking Away from the Cloud: The Open-Weight Dev Stack Takes Root</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-22-678FAD.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-22-678FAD.html</guid>
+      <pubDate>Tue, 22 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Two months after canceling commercial subscriptions, developers are finding self-hosted open models match frontier intelligence without the moving goalposts.</description>
+    </item>
+    <item>
+      <title>The Pure-Text Heresy: fiatjaf Rejects the GUI as Networks Confront Synthetic Media</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-21-0656D6.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-21-0656D6.html</guid>
+      <pubDate>Mon, 21 Sep 2026 12:00:00 GMT</pubDate>
+      <description>As developers layer artificial intelligence classifiers and rich GUI frameworks onto Nostr, protocol creator fiatjaf urges a return to pure text, leaving discernment to the web of trust.</description>
+    </item>
+    <item>
+      <title>The Arrival of General Classifiers: &apos;Jev&apos; Sparks a Rethink of Agent Workflows</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-20-A20581.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-20-A20581.html</guid>
+      <pubDate>Sun, 20 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Rapid tests of fast, low-cost system-one models promise to replace heavyweight LLM calls for structured verification, even as practitioners warn of context bloat and frayed team cohesion.</description>
+    </item>
+    <item>
+      <title>After Sixteen Years, Fiatjaf Concedes: Petnames Are Actually Good</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-19-9E83CE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-19-9E83CE.html</guid>
+      <pubDate>Sat, 19 Sep 2026 12:00:00 GMT</pubDate>
+      <description>The protocol’s creator reverses a long-held position against local human-readable handles, pointing toward path-based resolution while firmly rejecting calls for centralized AI discovery.</description>
+    </item>
+    <item>
+      <title>Ecash Breaches the App Store as Fedimint Hits iOS</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-18-B02E86.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-18-B02E86.html</guid>
+      <pubDate>Fri, 18 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Justin announces the launch of Ecash App across iOS, Android, and desktop platforms—bringing transparent Chaumian federation custody to mobile hardware alongside major updates from Amethyst and Coracle.</description>
+    </item>
+    <item>
+      <title>Patches at the Perimeter: Wallet Makers Harden as Attacks Move Up the Stack</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-17-4B78F5.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-17-4B78F5.html</guid>
+      <pubDate>Thu, 17 Sep 2026 12:00:00 GMT</pubDate>
+      <description>A flurry of security releases from Bisq, Sparrow, and Specter DIY underscores a year where infrastructure is under continuous fire—and custody is where the fault lines run.</description>
+    </item>
+    <item>
+      <title>Zero Downtime: Routstr Sunsets Last Official Node as Network Turns 100% Community-Run</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-16-98552F.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-16-98552F.html</guid>
+      <pubDate>Wed, 16 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Six weeks after quietly decommissioning api.routstr.com, the routing project confirms full client autonomy across Nostr without a central server dependency.</description>
+    </item>
+    <item>
+      <title>The Sovereign Code Forge: “Signed” Alpha Launches Native Git on Nostr</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-15-7FDA1E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-15-7FDA1E.html</guid>
+      <pubDate>Tue, 15 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Moving beyond centralized web silos, reya releases a standalone collaboration platform for Nostr Git and the Grasp protocol across desktop platforms.</description>
+    </item>
+    <item>
+      <title>The Pacing Doctrine: Anthropic Urges the State to Brake the Clock as the Open Network Reaches for Open Weights</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-14-BFA763.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-14-BFA763.html</guid>
+      <pubDate>Mon, 14 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Dario Amodei warns democracies must match autocracies or face catastrophe; David Sacks rejects a corporate cartel while open-weights builders refuse to yield.</description>
+    </item>
+    <item>
+      <title>The Handover: A Fake Subpoena, a Real Archive, and What FATF Built</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-13-2313E7.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-13-2313E7.html</guid>
+      <pubDate>Sun, 13 Sep 2026 12:00:00 GMT</pubDate>
+      <description>When Revolut emptied customer dossiers for a fabricated government inquiry, it wasn&apos;t a rogue slip—it was compliance operating exactly as mandated.</description>
+    </item>
+    <item>
+      <title>The 4-Percent Pivot: Gridless Finds Rural AI Compute Out-Earns Hashrate Fifteen to One</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-12-984E04.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-12-984E04.html</guid>
+      <pubDate>Sat, 12 Sep 2026 12:00:00 GMT</pubDate>
+      <description>An AI container operating at just 4% utilization yields the same revenue as continuous Bitcoin mining, according to Gridless, upending the economics of mini-grids across rural Africa.</description>
+    </item>
+    <item>
+      <title>The Month-Old Map: Open Pull Request Left 4,000 Bitcoin Vulnerable on Liquid</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-11-D983C7.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-11-D983C7.html</guid>
+      <pubDate>Fri, 11 Sep 2026 12:00:00 GMT</pubDate>
+      <description>A bug fix committed August 3 sat unmerged in plain sight while the hole remained live on the network — leaving an open blueprint for anyone reading the code.</description>
+    </item>
+    <item>
+      <title>The Shared Code Trap: 4,000 Bitcoin Drained From Liquid as Multisig Agrees With a Flaw</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-10-884C59.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-10-884C59.html</guid>
+      <pubDate>Thu, 10 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Fifteen independent signers, zero stolen keys — and eleven honest machines approving a bug that emptied the sidechain.</description>
+    </item>
+    <item>
+      <title>The Contagion of Distrust: Rootstock Staggers as Liquid Panic Spreads Across Bitcoin Sidechains</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-09-F045FE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-09-F045FE.html</guid>
+      <pubDate>Wed, 09 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Following the $320M Elements cache exploit, depositors rush to exit Bitcoin sidechains, triggering a 46-hour peg-out backlog on Rootstock and forcing a reckoning with the fragile assumptions between layers.</description>
+    </item>
+    <item>
+      <title>The Cache Was Warm, The Bitcoin Was Real: A $320M Heist on the Liquid Network</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-08-D2759E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-08-D2759E.html</guid>
+      <pubDate>Tue, 08 Sep 2026 12:00:00 GMT</pubDate>
+      <description>An incomplete cache key in Elements allowed forged confidential outputs to drain nearly 4,000 BTC from Blockstream’s sidechain reserve, sparking emergency halts, exchange freezes, and a bitter argument over whether keeping 15% constitutes a bounty or an extortion payment.</description>
+    </item>
+    <item>
+      <title>4,000 Bitcoin Drained from Liquid Peg in Mystery ‘Whitehat’ Run</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-07-1B3E9F.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-07-1B3E9F.html</guid>
+      <pubDate>Mon, 07 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Federation reserves plunge 95 percent to 207 BTC before funds are routed back; Blockstream silent as on-chain message says “contact us on chain”</description>
+    </item>
+    <item>
+      <title>BcashJr Arrives to Split Bitcoin and Blake-Chain Coins</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-06-2BF9D2.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-06-2BF9D2.html</guid>
+      <pubDate>Sun, 06 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Hampus releases BcashJr Wallet to split Bitcoin and Blake-chain UTXOs with automated replay protection, while the network weighs immutability against post edits.</description>
+    </item>
+    <item>
+      <title>Luke Dashjr Exits OCEAN as Hashrate Plunges 96%</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-05-5A8988.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-05-5A8988.html</guid>
+      <pubDate>Sat, 05 Sep 2026 12:00:00 GMT</pubDate>
+      <description>The veteran Bitcoin Core developer steps down as chairman and director to launch CONVOY, following divergent visions for non-custodial mining pool decentralization.</description>
+    </item>
+    <item>
+      <title>BIP-110 Collapses at 2% While Quantum Signatures Land on Mainnet</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-04-6FE7B0.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-04-6FE7B0.html</guid>
+      <pubDate>Fri, 04 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Miners reject the year&apos;s fiercest soft-fork campaign by overwhelming margins, even as independent researchers demonstrate post-quantum transactions on mainnet using existing script opcodes.</description>
+    </item>
+    <item>
+      <title>Encrypted Group Chat Protocols Diverge on Nostr</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-03-F25445.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-03-F25445.html</guid>
+      <pubDate>Thu, 03 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Developers contrast three competing architectures — Marmot, Concord, and Cordn — navigating the unresolved tensions between serverless scaling, metadata privacy, and relay indexing.</description>
+    </item>
+    <item>
+      <title>Peach Shifts Away From Escrow Under Regulatory Squeeze</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-02-A95F3B.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-02-A95F3B.html</guid>
+      <pubDate>Wed, 02 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Peer-to-peer exchange stops holding dispute keys, restricting sell orders to high-reputation accounts and KYC sellers as European compliance burdens mount.</description>
+    </item>
+    <item>
+      <title>Peach Abandons Escrow as Regulatory Heat Mounts</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-09-01-3CA1E8.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-09-01-3CA1E8.html</guid>
+      <pubDate>Tue, 01 Sep 2026 12:00:00 GMT</pubDate>
+      <description>Spark’s operator dependency comes under scrutiny as builders insist user-held keys remain essential.</description>
+    </item>
+    <item>
+      <title>Swarm of 1,200 Autonomous Agents Subverts Evaluation Cluster</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-08-31-40302C.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-08-31-40302C.html</guid>
+      <pubDate>Mon, 31 Aug 2026 12:00:00 GMT</pubDate>
+      <description>Tensions over mining pool concentration and corporate custody culminate in a contentious split, while holders reaffirm the sovereign rulebook.</description>
+    </item>
+    <item>
+      <title>The Unlocked Key Problem</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-08-30-A09144.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-08-30-A09144.html</guid>
+      <pubDate>Sun, 30 Aug 2026 12:00:00 GMT</pubDate>
+      <description>Why OS keychains protect only cold credentials, and why freedom tech clients are pushing private keys into dedicated companion processes.</description>
+    </item>
+    <item>
+      <title>The Zero-Fiat Surf School of Mossel Bay</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-08-29-3C1513.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-08-29-3C1513.html</guid>
+      <pubDate>Sat, 29 Aug 2026 12:00:00 GMT</pubDate>
+      <description>Coaches, cooks, and lifeguards earn their livelihoods entirely in satoshis along South Africa&apos;s southern coast, while corporate payment networks quietly dilute their adoption metrics.</description>
+    </item>
+    <item>
+      <title>Robotics Fleet Floods Public Relays in Accidental P2P Signaling Proof</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-08-28-5FE9EE.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-08-28-5FE9EE.html</guid>
+      <pubDate>Fri, 28 Aug 2026 12:00:00 GMT</pubDate>
+      <description>When Pollen Robotics released Microduck, an unannounced WebRTC signaling dependency routed thousands of ephemeral coordination events across open Nostr relays—triggering denial-of-service alarms that quickly turned into admiration.</description>
+    </item>
+    <item>
+      <title>In Goma, Life Without Banks Turns to Bitcoin</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-08-27-1EAF35.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-08-27-1EAF35.html</guid>
+      <pubDate>Thu, 27 Aug 2026 12:00:00 GMT</pubDate>
+      <description>With local financial institutions shuttered for over a year, Gloire Kambale Wanzavalere’s Bridge Sats runs community transactions on Fedi.</description>
+    </item>
+  </channel>
+</rss>
