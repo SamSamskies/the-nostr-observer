@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Panic Outruns the Math as Bitcoin Falls to $42,940</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-05-7A8223.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-05-7A8223.html</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A federal post-quantum advisory and unverified AI claims rattle markets down to $42,940, waking 2009 coins while builders push back against rushed protocol changes.</description>
+    </item>
     <item>
       <title>Cryptography Panic Drives Bitcoin Below $51,000 as Metaplanet Writes an Exit Clause</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-04-05A916.html</link>
