@@ -5,8 +5,8 @@
 // That split exists because a print run also writes corpus.json (megabytes of
 // other people's posts) next to the HTML. Deploying "the output folder"
 // would publish the corpus. dist/ is allowed to contain only edition HTML,
-// index.html, vercel.json, and favicon.svg. check() is the gate in front of
-// `vercel`.
+// index.html, feed.xml, vercel.json, and favicon.svg. check() is the gate in
+// front of `vercel`.
 //
 // This script does not talk to Vercel. The skill runs `npx vercel deploy`
 // after check exits 0, so a missing login is a visible stop rather than a
@@ -18,9 +18,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const EDITION_RE = /^observer-(\d{4}-\d{2}-\d{2})-([0-9A-Fa-f]+)\.html$/
 
-const SITE_FILES = new Set(['index.html', 'vercel.json', 'favicon.svg'])
+const SITE_FILES = new Set(['index.html', 'feed.xml', 'vercel.json', 'favicon.svg'])
 const FAVICON_SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'favicon.svg')
 export const FAVICON_LINK = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+export const FEED_LINK = '<link rel="alternate" type="application/rss+xml" title="The Nostr Observer" href="/feed.xml">'
 // Open Graph needs ABSOLUTE urls, so the shelf has to know its own hostname
 // before it can stamp a single page — and a wrong `og:url` is worse than none,
 // because it hands every reader who shares a paper a link to somebody else's
@@ -46,6 +47,10 @@ export function parseName (file) {
   return { file: name, date: m[1], code: m[2].toUpperCase() }
 }
 
+export function editionUrl (file, origin = PUBLIC_ORIGIN) {
+  return `${String(origin).trim().replace(/\/+$/, '')}/${file}`
+}
+
 export function escapeHtml (text) {
   return String(text)
     .replace(/&/g, '&amp;')
@@ -55,18 +60,65 @@ export function escapeHtml (text) {
     .replace(/'/g, '&#39;')
 }
 
+export function escapeXml (text) {
+  return String(text)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
 function stripTags (html) {
-  return html.replace(/<[^>]+>/g, ' ')
+  return html.replace(/<br\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')
+}
+
+const NAMED_ENTITIES = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  mdash: '\u2014',
+  ndash: '\u2013',
+  ldquo: '\u201C',
+  rdquo: '\u201D',
+  lsquo: '\u2018',
+  rsquo: '\u2019',
+  hellip: '\u2026',
+  middot: '\u00B7',
+  bull: '\u2022',
+  times: '\u00D7',
+  pound: '\u00A3',
+  euro: '\u20AC',
+  copy: '\u00A9',
+  reg: '\u00AE',
+  trade: '\u2122',
+  zwnj: '\u200C',
+  zwj: '\u200D',
+  ge: '\u2265',
+  le: '\u2264',
 }
 
 function decodeEntities (text) {
-  return text
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+  // Single pass so `&amp;ldquo;` decodes to literal `&ldquo;` rather than double-decoding.
+  // Decoding typographic entities also prevents `&mdash;` or `&ldquo;` from being
+  // double-escaped in HTML/OG tags or emitted as undefined XML entities in RSS.
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity) => {
+    if (entity[0] === '#') {
+      const code = entity[1] === 'x' || entity[1] === 'X'
+        ? parseInt(entity.slice(2), 16)
+        : parseInt(entity.slice(1), 10)
+      if (!Number.isNaN(code) && code >= 0 && code <= 0x10FFFF) {
+        try { return String.fromCodePoint(code) } catch { return match }
+      }
+      return match
+    }
+    const named = NAMED_ENTITIES[entity] ?? NAMED_ENTITIES[entity.toLowerCase()]
+    return named !== undefined ? named : match
+  })
 }
 
 export function headlineOf (html) {
@@ -92,6 +144,18 @@ export function dekOf (html) {
   if (dek) {
     const text = decodeEntities(stripTags(dek[1])).replace(/\s+/g, ' ').trim()
     if (text) return text
+  }
+  return ''
+}
+
+export function teaserOf (html) {
+  const dek = dekOf(html)
+  if (dek) return dek
+  const first = html.match(/<p\b[^>]*\bclass=["'][^"']*\bfirst\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i)
+    || html.match(/<article\b[^>]*>[\s\S]*?<p\b[^>]*>([\s\S]*?)<\/p>/i)
+  if (first) {
+    const text = decodeEntities(stripTags(first[1])).replace(/\s+/g, ' ').trim()
+    if (text) return text.length <= 280 ? text : `${text.slice(0, 279).replace(/\s+\S*$/, '')}\u2026`
   }
   return ''
 }
@@ -232,11 +296,24 @@ export function formatDate (iso) {
   })
 }
 
+export function formatRssDate (iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''))
+  if (!m) return ''
+  const y = Number(m[1])
+  const mo = Number(m[2])
+  const d = Number(m[3])
+  // Noon UTC keeps the calendar date intact from UTC-12 through UTC+11;
+  // midnight UTC shifts every Americas reader's feed item to the previous day.
+  const dt = new Date(Date.UTC(y, mo - 1, d, 12, 0, 0))
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return ''
+  return dt.toUTCString()
+}
+
 export function readPaper (path) {
   const parsed = parseName(path)
   if (!parsed) return null
   const html = readFileSync(path, 'utf8')
-  return { ...parsed, path, headline: headlineOf(html) }
+  return { ...parsed, path, headline: headlineOf(html), teaser: teaserOf(html) }
 }
 
 export function papersIn (dir) {
@@ -310,6 +387,7 @@ export function renderIndex (papers) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Nostr Observer — editions</title>
   ${FAVICON_LINK}
+  ${FEED_LINK}
   <style>
     :root {
       color-scheme: light;
@@ -327,9 +405,16 @@ export function renderIndex (papers) {
     }
     .wrap { max-width: 52rem; margin: 0 auto; padding: 28px 22px 72px; }
     .folio {
+      display: flex; justify-content: space-between; align-items: baseline;
+      flex-wrap: wrap; gap: 6px 12px;
       font-family: var(--util); font-size: .72rem; letter-spacing: .14em;
       text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px;
     }
+    .folio a.feed {
+      color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule);
+    }
+    .folio a.feed:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .folio a.feed:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .masthead {
       border-top: 5px solid var(--ink); border-bottom: 1px solid var(--ink);
       padding: 18px 0 14px; text-align: center;
@@ -375,7 +460,10 @@ export function renderIndex (papers) {
 </head>
 <body>
   <div class="wrap">
-    <div class="folio">${escapeHtml(folio)}</div>
+    <div class="folio">
+      <span>${escapeHtml(folio)}</span>
+      <a class="feed" href="/feed.xml">RSS feed</a>
+    </div>
     <header class="masthead">
       <h1><span class="the">The</span> Nostr Observer</h1>
       <p class="motto">The editions that went to press</p>
@@ -385,6 +473,48 @@ export function renderIndex (papers) {
   </div>
 </body>
 </html>
+`
+}
+
+export function renderFeed (papers, origin = PUBLIC_ORIGIN) {
+  const base = String(origin).trim().replace(/\/+$/, '')
+  const siteUrl = `${base}/`
+  const feedUrl = `${base}/feed.xml`
+  const latestDate = papers.length > 0 ? formatRssDate(papers[0].date) : ''
+
+  const items = papers.map((p) => {
+    const url = editionUrl(p.file, base)
+    const title = p.headline || 'Untitled edition'
+    const teaser = p.teaser || p.dek || title
+    const pubDate = formatRssDate(p.date)
+    const lines = [
+      '    <item>',
+      `      <title>${escapeXml(title)}</title>`,
+      `      <link>${escapeXml(url)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(url)}</guid>`,
+    ]
+    if (pubDate) lines.push(`      <pubDate>${escapeXml(pubDate)}</pubDate>`)
+    lines.push(`      <description>${escapeXml(teaser)}</description>`)
+    lines.push('    </item>')
+    return lines.join('\n')
+  }).join('\n')
+
+  const channelLines = [
+    '    <title>The Nostr Observer</title>',
+    `    <link>${escapeXml(siteUrl)}</link>`,
+    '    <description>The editions of The Nostr Observer that went to press.</description>',
+    '    <language>en</language>',
+    `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml"/>`,
+  ]
+  if (latestDate) channelLines.push(`    <lastBuildDate>${escapeXml(latestDate)}</lastBuildDate>`)
+  if (items) channelLines.push(items)
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+${channelLines.join('\n')}
+  </channel>
+</rss>
 `
 }
 
@@ -402,6 +532,12 @@ export const VERCEL_JSON = {
         { key: 'Referrer-Policy', value: 'no-referrer' },
       ],
     },
+    {
+      source: '/feed.xml',
+      headers: [
+        { key: 'Content-Type', value: 'application/rss+xml; charset=utf-8' },
+      ],
+    },
   ],
 }
 
@@ -412,10 +548,10 @@ export function withFavicon (html) {
   return html
 }
 
-export function withSocialMeta (html, paper) {
+export function withSocialMeta (html, paper, origin = PUBLIC_ORIGIN) {
   const headline = paper.headline || headlineOf(html)
   const description = dekOf(html)
-  const url = `${PUBLIC_ORIGIN}/${paper.file}`
+  const url = editionUrl(paper.file, origin)
   const image = firstImageOf(html)
   const block = socialMetaBlock({ headline, description, url, image })
   const stripped = stripSocialMeta(html)
@@ -428,15 +564,16 @@ export function withSocialMeta (html, paper) {
   return stripped
 }
 
-export function writeSite (distDir) {
+export function writeSite (distDir, origin = PUBLIC_ORIGIN) {
   mkdirSync(distDir, { recursive: true })
   const papers = papersIn(distDir)
   writeFileSync(join(distDir, 'index.html'), renderIndex(papers))
+  writeFileSync(join(distDir, 'feed.xml'), renderFeed(papers, origin))
   writeFileSync(join(distDir, 'vercel.json'), JSON.stringify(VERCEL_JSON, null, 2) + '\n')
   copyFileSync(FAVICON_SRC, join(distDir, 'favicon.svg'))
   for (const paper of papers) {
     const path = join(distDir, paper.file)
-    const stamped = withSocialMeta(withFavicon(readFileSync(path, 'utf8')), paper)
+    const stamped = withSocialMeta(withFavicon(readFileSync(path, 'utf8')), paper, origin)
     writeFileSync(path, stamped)
   }
   return papers
@@ -537,7 +674,7 @@ export function main (argv = process.argv.slice(2), cwd = process.cwd()) {
   }
   if (cmd === 'index') {
     const papers = writeSite(distDir)
-    console.log(`wrote index.html (${papers.length} edition${papers.length === 1 ? '' : 's'})`)
+    console.log(`wrote index.html and feed.xml (${papers.length} edition${papers.length === 1 ? '' : 's'})`)
     return 0
   }
   if (cmd === 'check') {

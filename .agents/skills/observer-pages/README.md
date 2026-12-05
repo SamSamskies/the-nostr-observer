@@ -11,9 +11,9 @@ skill copies named HTML files into `dist/` and deploys that folder.
 
 A print run also writes `corpus.json` — the day's events, megabytes of other
 people's posts. Deploying the print folder would publish that file. `dist/`
-is allowed to contain edition HTML, `index.html`, `vercel.json` and
-`favicon.svg`. Nothing else — `check` exits non-zero on anything it does not
-recognise.
+is allowed to contain edition HTML, `index.html`, `feed.xml`, `vercel.json`
+and `favicon.svg`. Nothing else — `check` exits non-zero on anything it does
+not recognise.
 
 ## Before the first deploy
 
@@ -69,10 +69,10 @@ npx vercel project add thenostrobserver
 npx vercel deploy dist --prod --yes --project thenostrobserver
 ```
 
-`OBSERVER_ORIGIN` is what the link-preview tags are built from. Leave it unset
-and they name this fork's default hostname — a freshly printed paper carries
-`observer.invalid` until a shelf rewrites it, because the paper exists before
-anyone has decided whether it goes on the web.
+`OBSERVER_ORIGIN` is what the link-preview tags and `/feed.xml` canonical URLs
+are built from. Leave it unset and they name this fork's default hostname — a
+freshly printed paper carries `observer.invalid` until a shelf rewrites it,
+because the paper exists before anyone has decided whether it goes on the web.
 
 Full surface:
 
@@ -108,7 +108,9 @@ dashboard.
 ## What gets deployed
 
 Only `dist/`, and only ever `dist/`: the editions you named, an `index.html`
-listing them, `favicon.svg`, and a `vercel.json` that sets a strict
+listing them (with an RSS autodiscovery link and a visible feed link), an RSS
+2.0 `feed.xml` of those published editions, `favicon.svg`, and a `vercel.json`
+that sets a strict
 Content-Security-Policy — `default-src 'none'` with scripts, frames and forms
 refused outright, inline styles allowed because the papers carry their own, and
 images limited to this host, https and `data:` (the artifact copy inlines its
