@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sat, 05 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Priced by a Rumor, Answered by a Census</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-06-BBA66E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-06-BBA66E.html</guid>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Bitcoin shed 30 percent on unverified cryptography rumors before OpenAI and Anthropic issued a joint denial; meanwhile a chain-wide census counted 5.36 million coins behind public keys.</description>
+    </item>
     <item>
       <title>Panic Outruns the Math as Bitcoin Falls to $42,940</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-05-7A8223.html</link>
