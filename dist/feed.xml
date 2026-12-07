@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 06 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Quantum Rumour Rattles Bitcoin Markets; Cryptographers Push Back</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-07-D7F50E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-07-D7F50E.html</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <description>After a weekend drop toward $41,500 on AI and quantum speculation, bitcoin rebounds near $47,000 while cryptographers, protocol engineers, and holders push back against panic—and against proposals to freeze old coins.</description>
+    </item>
     <item>
       <title>Priced by a Rumor, Answered by a Census</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-06-BBA66E.html</link>
