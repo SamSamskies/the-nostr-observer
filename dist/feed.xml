@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Bitcoin Developers Publish Blueprint to Leave secp256k1 Behind</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-08-01AC4A.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-08-01AC4A.html</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Antoine Poinsot and nine collaborators publish a SHRINCS-and-Tripwire upgrade design on Delving Bitcoin as wallet builders test no-fork vaults on mainnet and on-chain analysts debunk Patoshi panic.</description>
+    </item>
     <item>
       <title>Quantum Rumour Rattles Bitcoin Markets; Cryptographers Push Back</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-07-D7F50E.html</link>
