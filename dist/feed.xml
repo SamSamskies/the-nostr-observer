@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 08 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Ten Developers Float Post-Quantum Path as Cryptography Panic Tests Bitcoin</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-09-74BECD.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-09-74BECD.html</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description>After a 31% three-day slide and a cryptic federal warning on AI cryptography, ten Bitcoin developers float SHRINCS plus P-521 while cryptographers push back on dropping secp256k1.</description>
+    </item>
     <item>
       <title>Bitcoin Developers Publish Blueprint to Leave secp256k1 Behind</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-08-01AC4A.html</link>
