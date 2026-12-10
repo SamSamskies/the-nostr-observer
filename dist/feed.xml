@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Self-Spreading Worm Tears Through Primal Web, Draining Wallets and Exposing Keys</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-10-663572.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-10-663572.html</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A malicious script hidden in a single note hijacked browsers, emptied Nostr Wallet Connect accounts, and reposted itself as a cheerful morning greeting before Primal deployed v3.0.133.</description>
+    </item>
     <item>
       <title>Ten Developers Float Post-Quantum Path as Cryptography Panic Tests Bitcoin</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-09-74BECD.html</link>
