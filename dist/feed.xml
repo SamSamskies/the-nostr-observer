@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Rumor, AI Safety, and the Fight Over Bitcoin&apos;s Curve</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-11-6FCC77.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-11-6FCC77.html</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <description>As whispers about secp256k1, NIST P-521, and post-9/11 AI controls sweep the timeline, cryptographers and protocol builders urge prudence over haste.</description>
+    </item>
     <item>
       <title>Self-Spreading Worm Tears Through Primal Web, Draining Wallets and Exposing Keys</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-10-663572.html</link>
