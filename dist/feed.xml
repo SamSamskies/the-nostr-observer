@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 11 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Ledger Patches Taproot Nonce Bug as Cryptographic Rumors Test the Network</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-12-6F2B15.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-12-6F2B15.html</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Ledger confirms a pre-2.6.0 Taproot signing bias as Bill Gates’s AI warning, an elliptic-curve rumor, and a post-quantum altcoin test Bitcoin and Nostr’s nerve.</description>
+    </item>
     <item>
       <title>Rumor, AI Safety, and the Fight Over Bitcoin&apos;s Curve</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-11-6FCC77.html</link>
