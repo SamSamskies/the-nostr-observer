@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 15 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Cryptography Under Scrutiny, Not Under Siege</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-16-4BD509.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-16-4BD509.html</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A Tsinghua elliptic-curve preprint, a 1,400-finding audit of SHRINCS, and Adam Back on television turn a week of quantum anxiety into an engineering ledger.</description>
+    </item>
     <item>
       <title>Post-Quantum Bitcoin Moves From Whitepaper to Working Code and $20 Hardware</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-15-361F39.html</link>
