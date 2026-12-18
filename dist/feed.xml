@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Waystone drops its quantum tripwire as Bitcoin debates forced migration</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-18-89373B.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-18-89373B.html</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Bitcoin developers drop an automatic deactivation trigger from their post-quantum draft as the network argues over forced migration, hybrid curves, and whether fear is outrunning the math.</description>
+    </item>
     <item>
       <title>Grant-Funding Row Splits Nostr Builders Over Apps Nobody Uses</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-17-1FA336.html</link>
