@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>The Post-Quantum Rush Draws Governance Scrutiny</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-20-9923F7.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-20-9923F7.html</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A thread tracing the institutions behind Bitcoin’s rapid post-quantum signature push sparks pushback, while security voices point to older, plainer threats.</description>
+    </item>
     <item>
       <title>Shielded CSV Hits Mainnet as Bitcoin’s Cryptography Debate Splits Over Waystone</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-19-2DE159.html</link>
