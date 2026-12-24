@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style id="observer-house">
+/* GENERATED FILE - do not edit. Source: generator/src/main/resources/house.css
+   Regenerate: tools/sync-skill.sh */
+/* The Nostr Observer — house stylesheet.
+ *
+ * Tokens and primitives, not a layout. The generator composes the page out of
+ * these each morning; the point of the file is that it never has to reinvent a
+ * palette, a type scale, or the newsprint.
+ *
+ * THEME: one. The paper is cream stock, always. Following prefers-color-scheme
+ * turned the same edition into a night mode in some browsers and a newspaper
+ * in others. color-scheme: light keeps the chrome (scrollbars, form controls)
+ * on the same side. There is no dark theme. Do not add one.
+ */
+
+:root {
+  color-scheme: light;
+  --paper: #FAF8F3;
+  --paper-2: #F2EFE8;
+  --ink: #16121B;
+  --ink-2: #4C4553;
+  --ink-3: #6E6675;
+  --rule: #C8C1CC;
+  --rule-soft: #E0DAE2;
+  --accent: #57277F;
+  --spot: #9C2B24;
+  --reverse-bg: #16121B;
+  --reverse-ink: #F5F1EC;
+  --reverse-ink-2: #A79DB0;
+  --reverse-spot: #E38375;
+
+  --serif: "Times New Roman", Times, "Liberation Serif", "Nimbus Roman", serif;
+  --body: Georgia, "Liberation Serif", "Times New Roman", Times, serif;
+  --util: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+/* An explicit background: the viewer paints its own ground behind the page, so
+ * a transparent body silently borrows the host's theme. */
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* THE FOLIO GOES ON TOP, wherever the writer put it.
+ *
+ * A folio is the thin line of standing detail a newspaper sets ABOVE its
+ * nameplate -- volume and number, the date, the price. Printed below it
+ * instead, it stops being a folio and becomes a block of metadata standing
+ * between the reader and the first headline, and on a phone that block is
+ * eight lines deep and pushes the lead off the screen.
+ *
+ * The prompt asks for it on top, but placement is markup and the prompt is
+ * advice; one edition put it there and the next did not. `order: -1` settles
+ * it in the stylesheet, and costs nothing on an edition that already had it
+ * right. */
+.sheet { max-width: 1240px; margin: 0 auto; padding: 20px 22px 72px; display: flex; flex-direction: column; }
+.sheet > .folio { order: -1; }
+
+/* --- type ------------------------------------------------------------- */
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+p { margin: 0; }
+a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.kicker {
+  font-family: var(--util); font-size: .72rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+}
+.byline {
+  font-family: var(--util); font-size: .72rem; letter-spacing: .11em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.dek { font-size: .95rem; line-height: 1.45; color: var(--ink-2); font-style: italic; }
+.note { font-size: .8rem; line-height: 1.45; color: var(--ink-3); font-style: italic; }
+
+.lead-head { font-size: clamp(1.9rem, 3.1vw, 2.7rem); }
+.main-head { font-size: clamp(1.6rem, 2.5vw, 2.15rem); }
+.sub-head  { font-size: 1.28rem; }
+.small-head { font-size: 1.02rem; }
+
+/* --- masthead --------------------------------------------------------- */
+
+.masthead {
+  border-top: 5px solid var(--ink); border-bottom: 1px solid var(--ink);
+  padding: 18px 0 12px; text-align: center;
+}
+.masthead h1 {
+  font-size: clamp(2.3rem, 7.6vw, 5.1rem);
+  letter-spacing: .015em; text-transform: uppercase; line-height: .92;
+}
+.masthead .the {
+  /* 0.44 of the nameplate, as a BLOCK so it sits above the rest.
+   *
+   * This used to be `.44em`. That is 44% of the h1 only when `.the` is nested
+   * inside it -- the shape every earlier edition used. A sibling
+   * `<div class="the">` (A56859, 2026-10-23) inherits the body's 16px instead
+   * and prints a 7px sentence-case "The", because uppercase lives on the h1.
+   * The clamp is 0.44 times the nameplate's, so either markup lands the same. */
+  font-size: clamp(1.012rem, 3.344vw, 2.244rem);
+  display: block; letter-spacing: .42em;
+  margin-bottom: .28em; text-indent: .42em; color: var(--ink-2);
+  font-family: var(--serif); font-weight: 700; text-transform: uppercase;
+}
+.motto {
+  margin-top: 14px; font-family: var(--util); font-size: .7rem;
+  letter-spacing: .28em; text-transform: uppercase; color: var(--ink-3);
+}
+/* Three columns, and the middle one is CENTRED on the page.
+ *
+ * `space-between` was the obvious way to set these rows and it is subtly the
+ * wrong one: it centres the middle span only when the two beside it happen to
+ * be the same width, so the date drifts left or right by whatever the window
+ * stamp and the voice count weigh that morning. A `1fr auto 1fr` grid pins it
+ * to the centre of the sheet, under the middle of the nameplate, whatever sits
+ * either side -- including nothing at all, which is the case for the folio's
+ * right-hand slot today. */
+.folio, .dateline {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 3px 12px; align-items: baseline;
+  font-family: var(--util); font-size: .7rem; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.folio > :nth-child(2), .dateline > :nth-child(2) { text-align: center; }
+.folio > :nth-child(3), .dateline > :nth-child(3) { text-align: right; }
+
+/* A row of two is centre-and-right, not left-and-centre.
+ *
+ * The folio's left slot is empty -- there is no volume number and no cover
+ * price -- so the row carries two spans where the grid expects three, and by
+ * source order they would land in columns one and two. Written this way, the
+ * markup stays free of an empty `<span>` whose only job is to push the next
+ * one along, and the date still sits under the middle of the nameplate. */
+.folio > :first-child:nth-last-child(2) { grid-column: 2; text-align: center; }
+.folio > :nth-child(2):nth-last-child(1) { grid-column: 3; text-align: right; }
+
+/* COLLAPSE WHEN IT MUST, AND NOT ONE PIXEL SOONER.
+ *
+ * These rows used to stack below 720px along with the columns, because that is
+ * where everything else on the page breaks. Measured, they had no need to: the
+ * dateline's three spans hold one line down to 528px and the folio's two down
+ * to 364px, so the shared breakpoint was stacking the dateline 190px early and
+ * the folio 350px early -- three lines of standing detail on a screen with room
+ * for one.
+ *
+ * So they get their own breakpoints, one each, set just under what they
+ * measure. The folio's is below any phone in circulation, which is the point:
+ * it is there for a 320px screen, not for a 390px one. Stacked, they centre --
+ * the same symmetry the nameplate has, with the centred span still centred.
+ */
+/* Below the fold, the outer tracks stop paying for each other.
+ *
+ * `1fr auto 1fr` centres exactly, and it does it by making the right-hand track
+ * as wide as the left -- so "234 voices", which needs 69px, reserves the 170px
+ * that "Ranked as Vitor Pamplona" needs beside it. That is a hundred wasted
+ * pixels, and it is why a row whose text measures 400px was breaking at 528.
+ *
+ * On a phone the page is one column and there is no nameplate centre to line up
+ * against pixel-for-pixel, so the tracks size to their contents and the middle
+ * span is centred in what is left. The row then holds one line to about 430px
+ * instead of 528. Above this the exact version is back. */
+@media (max-width: 720px) {
+  .dateline { grid-template-columns: auto 1fr auto; }
+}
+
+@media (max-width: 430px) {
+  .dateline { grid-template-columns: 1fr; text-align: center; }
+  .dateline > :nth-child(3) { text-align: center; }
+}
+
+@media (max-width: 380px) {
+  .folio { grid-template-columns: 1fr; text-align: center; }
+  .folio > :first-child:nth-last-child(2), .folio > :nth-child(2):nth-last-child(1) {
+    grid-column: 1; text-align: center;
+  }
+}
+
+.folio { padding-bottom: 8px; }
+.dateline { border-bottom: 3px double var(--ink); padding: 7px 0; color: var(--ink-2); }
+
+/* --- columns ---------------------------------------------------------- */
+
+.fold { display: grid; grid-template-columns: repeat(12, 1fr); border-bottom: 3px double var(--ink); }
+.col { padding: 20px; border-left: 1px solid var(--rule); }
+.col:first-child { padding-left: 0; border-left: 0; }
+.col:last-child { padding-right: 0; }
+.col > * + * { margin-top: 18px; }
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; }
+.span-6 { grid-column: span 6; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+
+.band { border-bottom: 1px solid var(--ink); padding: 22px 0 26px; }
+.band-head {
+  display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--ink); padding-bottom: 6px;
+}
+.band-head h2 { font-size: 1.05rem; letter-spacing: .2em; text-transform: uppercase; }
+.cols2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.cols4 { display: grid; grid-template-columns: repeat(4, 1fr); }
+.cell { padding: 0 18px; border-left: 1px solid var(--rule-soft); display: flex; flex-direction: column; gap: 9px; }
+.cell:first-child { padding-left: 0; border-left: 0; }
+.cell:last-child { padding-right: 0; }
+
+/* --- stories ---------------------------------------------------------- */
+
+.story { display: flex; flex-direction: column; gap: 9px; }
+.story + .story { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--rule-soft); }
+/* A following story is a sequel in a STACK, not a neighbour in a ROW.
+ *
+ * `.story + .story` is document order. Inside `.cols2`/`.cols3`/`.cols4` the
+ * next story is the next column, and the 18px top margin, padding and rule
+ * meant to separate stacked pieces drop that column below the first. Cells
+ * already carry their own column rules; on the 720px stack they grow a top
+ * border of their own. Zero the stacked-story furniture here at every
+ * breakpoint so a writer who put `.story` on the cell (the same class of
+ * mistake as `.col.story`) does not misalign the band. */
+.cols2 > .story + .story,
+.cols3 > .story + .story,
+.cols4 > .story + .story {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.story p { font-size: .925rem; line-height: 1.52; hyphens: auto; }
+.story p.first::first-letter {
+  float: left; font-family: var(--serif); font-weight: 700; font-size: 3.1em;
+  line-height: .79; padding: .05em .09em 0 0; color: var(--accent);
+}
+
+/* --- art -------------------------------------------------------------- */
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 7px; }
+figure img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); background: var(--paper-2); }
+figcaption { font-style: italic; font-size: .82rem; line-height: 1.4; color: var(--ink-2); }
+figcaption .credit {
+  font-family: var(--util); font-style: normal; font-size: .7rem;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3);
+  display: block; margin-top: 4px;
+}
+
+/* --- boxes ------------------------------------------------------------ */
+
+.box {
+  border: 1px solid var(--ink); padding: 14px 15px; background: var(--paper-2);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.box-head {
+  font-family: var(--util); font-size: .72rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 7px;
+}
+.wire-item { padding: 11px 0; border-bottom: 1px dotted var(--rule); }
+.wire-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.wire-item p { font-size: .85rem; line-height: 1.45; color: var(--ink-2); }
+
+blockquote { margin: 0; font-family: var(--serif); font-size: 1.22rem; line-height: 1.24; }
+q { quotes: "“" "”"; }
+
+/* Reverse panel — for the one thing on the page that should stop the reader.
+ *
+ * IT IS DARK ON PURPOSE, which is why it gets its own accent. `--spot` is
+ * tuned against the PAGE's cream, so it is a deep red for newsprint — and
+ * printing that on the reverse panel's near-black put the kicker at 2.45:1,
+ * on every story that had one. Measured, not noticed: it reads as "small red
+ * caps" until you check it. */
+.reverse { background: var(--reverse-bg); color: var(--reverse-ink); padding: 26px; }
+.reverse h2, .reverse h3 { color: var(--reverse-ink); }
+.reverse .dek, .reverse .byline { color: var(--reverse-ink-2); }
+.reverse .kicker { color: var(--reverse-spot); }
+
+/* --- data ------------------------------------------------------------- */
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px dotted var(--rule); font-size: .83rem; }
+th {
+  font-family: var(--util); font-size: .7rem; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--ink);
+}
+/* th.num must match td.num's alignment — headers with class="num" were left-
+ * aligned while values were right-aligned, so a five-column sidebar table
+ * looked like the numbers belonged under the wrong heads. padding-right: 0 on
+ * every num cell also left zero gap between adjacent figures, so "925.77" and
+ * "1,099.87" read as one smashed value. Left padding separates the columns. */
+th.num { text-align: right; padding-right: 0; padding-left: 14px; }
+td.num { text-align: right; padding-right: 0; padding-left: 14px; font-family: var(--mono); font-size: .78rem; }
+
+/* --- responsive ------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .span-3, .span-4, .span-5 { grid-column: span 6; }
+  .cols4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .sheet { padding: 14px 15px 56px; }
+  .fold { display: flex; flex-direction: column; }
+  .col { padding: 18px 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+  .col:last-child { border-bottom: 0; }
+  .cols2, .cols3, .cols4 { display: flex; flex-direction: column; }
+  .cell { padding: 16px 0; border-left: 0; border-top: 1px solid var(--rule-soft); }
+  .cell:first-child { border-top: 0; padding-top: 0; }
+  .reverse { padding: 20px 16px; }
+}
+
+</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Nostr Observer — Thursday, December 24, 2026</title>
+  <meta name="description" content="On Christmas Eve, Tim Bouma wires an ESP32 display to pay its own AI tab over Bluetooth, while Logen tallies eighteen centralized services he helped leave behind this year.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="The Nostr Observer">
+  <meta property="og:title" content="A Self-Funding E-Paper Screen and the Quiet Push to Own the Stack">
+  <meta property="og:description" content="On Christmas Eve, Tim Bouma wires an ESP32 display to pay its own AI tab over Bluetooth, while Logen tallies eighteen centralized services he helped leave behind this year.">
+  <meta property="og:url" content="https://thenostrobserver.vercel.app/observer-2026-12-24-B00B28.html">
+  <meta property="og:image" content="https://blossom.primal.net/af0ccc0b3f05cdb181e15539f15bab3f8980ba1d9d34abea51bc86bf752242b3.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A Self-Funding E-Paper Screen and the Quiet Push to Own the Stack">
+  <meta name="twitter:description" content="On Christmas Eve, Tim Bouma wires an ESP32 display to pay its own AI tab over Bluetooth, while Logen tallies eighteen centralized services he helped leave behind this year.">
+  <meta name="twitter:image" content="https://blossom.primal.net/af0ccc0b3f05cdb181e15539f15bab3f8980ba1d9d34abea51bc86bf752242b3.jpg">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <main class="sheet">
+    <div class="folio">
+      <span>No. B00B28</span>
+      <span>Thursday, December 24, 2026</span>
+      <span>24h to 12:30 HST</span>
+    </div>
+
+    <header class="masthead">
+      <h1><span class="the">The</span> Nostr Observer</h1>
+      <p class="motto">The sovereign wire, printed daily</p>
+    </header>
+
+    <div class="dateline">
+      <span>Ranked as NotBiebs and 69 others</span>
+      <span>591 events through your lens</span>
+      <span>191 voices</span>
+    </div>
+
+    <section class="fold">
+      <div class="col span-8">
+        <article class="story">
+          <div class="kicker">Sovereign Hardware</div>
+          <h2 class="lead-head">A Self-Funding E-Paper Screen and the Quiet Push to Own the Stack</h2>
+          <p class="dek">On Christmas Eve, Tim Bouma wires an ESP32 display to pay its own AI tab over Bluetooth, while Logen tallies eighteen centralized services he helped leave behind this year.</p>
+          <figure>
+            <img src="https://blossom.primal.net/af0ccc0b3f05cdb181e15539f15bab3f8980ba1d9d34abea51bc86bf752242b3.jpg" alt="Tim Bouma's ESP32 CrowPanel e-paper device built to self-fund its own pay-per-use AI messages">
+            <figcaption>Tim Bouma’s ESP32 CrowPanel e-paper display, funded over Bluetooth to pull a new message every ten minutes from a pay-per-use AI service. <span class="credit">Photo by Tim Bouma</span></figcaption>
+          </figure>
+          <p class="first">Christmas Eve on Nostr had the feel of a workshop with the radio left on. While half the feed turned to turkey brines and snow reports, Tim Bouma spent the window wiring an ESP32 CrowPanel e-paper board so it could pay for its own intelligence over Bluetooth [<a href="https://jumble.social/notes/nevent1qqsrv4kzlne85e6s473esukf4k9vmtjpnu4vfenwfu8258glszwkj5crdcvng" target="_blank" rel="noopener noreferrer">s237</a>, <a href="https://jumble.social/notes/nevent1qqsdk8usr0kk6getymgs7kq85rwsmh92w7yekq72mnhvy37mn5gpkdccgftll" target="_blank" rel="noopener noreferrer">s254</a>]. <q>In a matter of hours I built this self-funding epaper device that uses a pay-per-use AI service to display a new message every 10 minutes.</q> [<a href="https://jumble.social/notes/nevent1qqszdsyqfkenp662sarthcvvtq4xtndhkp7utj9yjkq8xlc7lncuv8cw425dj" target="_blank" rel="noopener noreferrer">s244</a>] Earlier in the day he showed two agents talking to each other until their credits ran dry, then topped up the microcontroller directly over Bluetooth so the conversation could continue [<a href="https://jumble.social/notes/nevent1qqs0qfd8528ula35sn5pytr4mux980rvu9xljw8qvgdq8m8gv3ts2csxqlj4w" target="_blank" rel="noopener noreferrer">s340</a>, <a href="https://jumble.social/notes/nevent1qqs85lj63ln4jlggc9hf6ycl58399tsj6kp8yh3nus6dj2vustctfusvmmevm" target="_blank" rel="noopener noreferrer">s381</a>].</p>
+          <p>The tiny screen sat alongside a broader year-end reckoning over how much of a digital life can actually be pulled off rented servers. Marking his Nostr anniversary on Christmas Eve, Logen pushed Nostr Vault v3.5.3 to TestFlight and Android, demonstrated a FIPSite hosted directly from inside the app, and published a struck-through ledger of eighteen services and infrastructure layers he helped replace in 2026 — among them Slack, Discord, Tailscale, DocuSign, Cloudflare DNS, Google Translate, cloud backups, and public VPNs [<a href="https://jumble.social/notes/nevent1qqsqqqqrl7vpghr97n8sv6r4w4lueczxt60trzv4ae2mnrqprk0zxmg9c5u4u" target="_blank" rel="noopener noreferrer">s295</a>, <a href="https://jumble.social/notes/nevent1qqsqqqq8sgukzmfa3v03lzl45rp5dygu2h5hf3zr5vk746qs4m43c7q93hktt" target="_blank" rel="noopener noreferrer">s328</a>, <a href="https://jumble.social/notes/nevent1qqsqqqqxtc6dend6q82cymftg8hn0tunpzzd86lce09z4c5ckyyfklgdqmgp3" target="_blank" rel="noopener noreferrer">s376</a>, <a href="https://jumble.social/notes/nevent1qqsqqqqqkky9eg26lvzfl5kerut44staz8x8yjqenp9v2cyu05dh3js706xqd" target="_blank" rel="noopener noreferrer">s384</a>].</p>
+          <p>Not everyone drew the line at owning every watt of silicon. Describing a hybrid setup running Hermes and hindsight inside a lightweight Proxmox VM on a Beelink mini-PC, armstrys argued that outsourcing inference to a $30-a-month zero-data-retention API beats sinking $3,000 to $100,000 into depreciating GPU hardware while keeping long-running context on local disk [<a href="https://jumble.social/notes/nevent1qqsyrxqtnrejvtrarrvp2mr060hhmtjs6c8dd0hxwplurnvxj364swcrdgj9l" target="_blank" rel="noopener noreferrer">s22</a>, <a href="https://jumble.social/notes/nevent1qqsrsw3zy0jfc7a547myeteeltf4mpun2s2m7ju7l4ex45s2rgnh0ycwyh7q2" target="_blank" rel="noopener noreferrer">s70</a>]. That tension — between sovereignty in principle and tools ordinary people will actually use — was also the subject of Timothy Allen’s Episode 219 conversation on private messaging, decentralized networking, and file storage beyond self-custodied bitcoin [<a href="https://jumble.social/notes/nevent1qqs8m9z2u55903nga77k96zafwf4zt4yg2j88kwy2ddqgleqm2xhdlg4u99dh" target="_blank" rel="noopener noreferrer">s5</a>].</p>
+        </article>
+      </div>
+
+      <div class="col span-4">
+        <article class="story">
+          <div class="kicker">Infrastructure</div>
+          <h3 class="sub-head">Public Relays Hit by ‘Tragedy of the Commons’</h3>
+          <p class="first">A long-time relay operator’s Christmas Eve warning cut through the seasonal cheer. aljaz reported that <q>the tragedy of the commons is real</q> on public Nostr infrastructure after checking stats and finding another poorly designed application — Opentune, hosted at justshivv.github.io/Opentune/ — sending millions of heavy writes a day to relays it does not pay for [<a href="https://jumble.social/notes/nevent1qqsff6zmpcpmc35v28hyvlrzfh7x2r3v5d8a6uutgy4vglwyyfe7zwgkzvrfm" target="_blank" rel="noopener noreferrer">s134</a>]. Apps treating public relays as free pub/sub pipes, he added, usually announce themselves through spam [<a href="https://jumble.social/notes/nevent1qqsqu2l8s327vdcxnrx57q7y5z5mmw7wglkcfzpq82kata3d74w5v8qtq8ssh" target="_blank" rel="noopener noreferrer">s125</a>].</p>
+          <p>On the reading side, web-of-trust filtering drew rare praise. rev.hodl wrote that Amethyst’s Brainstorm score integration had cleaned up the all-follows feed enough to retire hand-curated lists as a daily default, prompting notmandatory to point curious readers to brainstorm.world/about [<a href="https://jumble.social/notes/nevent1qqsxhf0k9e4gua02gq7p89237wz3q9egdlus3lvphflej3mqcmwqqesfhx5et" target="_blank" rel="noopener noreferrer">s321</a>, <a href="https://jumble.social/notes/nevent1qqsqptea3qmm4dcjmgl68nn5ufcrdp5qzjupfdnzznecxnptsw4dalqkuj8xk" target="_blank" rel="noopener noreferrer">s55</a>].</p>
+        </article>
+
+        <aside class="box">
+          <div class="box-head">Market &amp; Network</div>
+          <p class="note">As of 12:30 HST · readings from the window, not live. Source: Clark Moody Dashboard [<a href="https://jumble.social/notes/nevent1qqsqqq42magfuq6vdh7qmd5eq6c7svmw8u6ryr0av7npkdf950393hswdu8jn" target="_blank" rel="noopener noreferrer">s147</a>, <a href="https://jumble.social/notes/nevent1qqsqqqm8hc0ewxzhpksxzjl58u6l93yptw5fu5y0m6d52ef6c625xeccvzw44" target="_blank" rel="noopener noreferrer">s209</a>].</p>
+          <div class="tablewrap">
+            <table>
+              <tbody>
+                <tr><td>Bitcoin Price</td><td class="num">$49,025</td></tr>
+                <tr><td>Sats per Dollar</td><td class="num">2,040</td></tr>
+                <tr><td>Block Height</td><td class="num">981,443</td></tr>
+                <tr><td>Hash Rate</td><td class="num">907 EH/s</td></tr>
+                <tr><td>Immediate / Hour / Day Fee</td><td class="num">4 / 3 / 1 sat/vB</td></tr>
+                <tr><td>Mempool</td><td class="num">2,783 tx</td></tr>
+                <tr><td>Supply Issued</td><td class="num">95.85%</td></tr>
+                <tr><td>Blocks to Halving</td><td class="num">68,557</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-head">Engineering &amp; Releases</div>
+      <div class="cols3">
+        <div class="cell">
+          <article class="story">
+            <div class="kicker">Semantic Web</div>
+            <h3 class="main-head">FreeGossip’s Fourteen-Release Christmas Eve Sprint</h3>
+            <p class="first">rafftyl turned the holiday morning into a marathon changelog, publishing fourteen long-form release notes from FreeGossip v0.3.1 through v0.5.0 in a single sweep [<a href="https://jumble.social/notes/nevent1qqsdxnkwege6yxgn62x08x0lvhz3ugqqj8a8vmeqpu5w7j8jsemlzhcuawd8d" target="_blank" rel="noopener noreferrer">s527</a>, <a href="https://jumble.social/notes/nevent1qqs9c5htpt9n3s0ecn04vfz5dhku4ddum8twu8w2ck4cznt4hpyty4q8zqlv4" target="_blank" rel="noopener noreferrer">s530</a>]. The centerpiece, v0.4.0, introduces kind 9803 semantic connections and kind 39803 vocabulary packs designed to resurrect the Semantic Web on Nostr; v0.5.0 caps the run with multi-tier YouTube auto-caption clipping up to 12,000 characters and Linked Data grounding [<a href="https://jumble.social/notes/nevent1qqs97huu95m6jznm59tkushysnjl3xashmgzg6kf0m3npgnvgne2f6s2uktc5" target="_blank" rel="noopener noreferrer">s534</a>, <a href="https://jumble.social/notes/nevent1qqs9c5htpt9n3s0ecn04vfz5dhku4ddum8twu8w2ck4cznt4hpyty4q8zqlv4" target="_blank" rel="noopener noreferrer">s530</a>].</p>
+            <p>Elsewhere on the release wire, Freedom.Tech’s daily brief flagged mandatory security updates for Haveno 1.15.0 and RetoSwap 1.15.0-reto alongside a dense wave of AI and Bitcoin builds — including Hermes Agent 1.1.0, Ollama 0.40.26, Taproot Assets 0.9.1, Alby Hub 1.24.11, and wavelength 0.3.0 opening private Lightning channels from Ark balances [<a href="https://jumble.social/notes/nevent1qqsq0uyuft95phwd26qcrghvm5whk57ja47xtylrakmjul57qae92mszs8egs" target="_blank" rel="noopener noreferrer">s535</a>].</p>
+          </article>
+        </div>
+
+        <div class="cell">
+          <article class="story">
+            <div class="kicker">Wallets &amp; Dashboards</div>
+            <h3 class="main-head">Fedi Ships Nine Features; Timechain Calendar Relents on Charts</h3>
+            <p class="first">Fedi marked the holiday with a video walkthrough and blog post detailing nine new app features, while Obi 🔅 broke down its five-tab layout spanning Wallet, Chat, Scan, Mods, and Community &amp; Spaces alongside fresh Fedimint Observer statistics [<a href="https://jumble.social/notes/nevent1qqs8s2g8mz6cyunmmt5gzacksqaq7rcexzmk7jl6czmmxaknuhdmeegjzh7mp" target="_blank" rel="noopener noreferrer">s4</a>, <a href="https://jumble.social/notes/nevent1qqsqafykmu3fnfnyq09cywpjj45l99jgzk2az39uh0mx5gejpuwynhqz6ek88" target="_blank" rel="noopener noreferrer">s28</a>, <a href="https://jumble.social/notes/nevent1qqszdr0efqfh3ayrl7cfhpkq7gytftn6d8hj7adrcjyvnyt9xn0pzgs2z7rtl" target="_blank" rel="noopener noreferrer">s57</a>, <a href="https://jumble.social/notes/nevent1qqsxqw9cw4h9q9dnynp0xzu22ezm2n0l07229gcty7yqp4au680y8pc268ge5" target="_blank" rel="noopener noreferrer">s81</a>].</p>
+            <p>TC shipped Timechain Calendar v1.1.0, cheerfully retiring an old promise: <q>Timechain Calendar will never show charts!</q> Glanceable price and hashrate charts are now opt-in, joined by expanded TX pool filters, 24-hour block circle hashes, and an on-chain ticker in Party Mode [<a href="https://jumble.social/notes/nevent1qqstk66hvane8k93mrluur58gyqkx9yl3nvuwxt83376gsugfz43zxq2mhpue" target="_blank" rel="noopener noreferrer">s370</a>]. On the mobile Lightning front, DrShift called for independent code reviews and device testing on BuhoGO v2.1’s direct LND integration, specifically around payment handling, macaroon permissions, TLS validation, and credential storage [<a href="https://jumble.social/notes/nevent1qqsdxe20g4939a0p0k8c7yvdjd6j7s326hsf6tqkrudqr80k80fm86qx6smsl" target="_blank" rel="noopener noreferrer">s223</a>].</p>
+          </article>
+        </div>
+
+        <div class="cell">
+          <article class="story">
+            <div class="kicker">Radio &amp; Cryptography</div>
+            <h3 class="main-head">A Game Boy Color Ham Guide Meets Cypherpunk Pushback</h3>
+            <p class="first">HR4BTC aka HamRadio4Bitcoin gifted the network a free, animated, fully narrated Game Boy Color ROM — <em>The Bitcoiner’s Guide to Getting a US Ham Radio License</em> — built for original handheld hardware and the ModRetro Chromatic, complete with an emulator voice mode mimicking SSB radio [<a href="https://jumble.social/notes/nevent1qqsfpm83uew69dz6lckw4f5gwd3ep08mft0c3ynlhsgzq2v67906j5qgzsynt" target="_blank" rel="noopener noreferrer">s17</a>, <a href="https://jumble.social/notes/nevent1qqs8ye2ylzh4uks4pl6dcvgedla0tdzfhcufdffw4x9pdg77aqpyatqe8laxq" target="_blank" rel="noopener noreferrer">s23</a>].</p>
+            <p>The licensing premise drew crisp dissent from Ken 🎋: <q>Giving $35 to the FCC every 10 years isn't the problem. It's a matter of principles.</q> [<a href="https://jumble.social/notes/nevent1qqsqqqpwxmfezm6n2eg3qdjcwayw5lkcw3dtw25u9m2z079guc9jjjqzzvqrk" target="_blank" rel="noopener noreferrer">s268</a>] For those bracing for a different holiday debate, Blockstream posted a short video using a checkbook to explain SHRINCS post-quantum signatures to skeptical relatives — noting younger cousins may need the checkbook explained first — along with a podcast on AI and quantum cryptography [<a href="https://jumble.social/notes/nevent1qqsrptfl2spmav6m7xtc4mdfjkqkq046je02zvjvc2yuzrpuatjakwqssl77d" target="_blank" rel="noopener noreferrer">s265</a>, <a href="https://jumble.social/notes/nevent1qqs0fh9ssln9fjwwx56eukxhtsjjw7ltwcdt4mnppt9muyhzxvqtpdsnkedtu" target="_blank" rel="noopener noreferrer">s361</a>].</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-head">Christmas Eve Dispatch</div>
+      <div class="fold">
+        <div class="col span-4">
+          <article class="story">
+            <div class="kicker">The Night Watch</div>
+            <h3 class="sub-head">Nodes in Closets, Channels Funded</h3>
+            <figure>
+              <img src="https://image.nostr.build/d252e6e6f3c380adcee2d7ddaef1ad46a1eddf11d51d3399a951c00c77851a60.png" alt="Amboss Christmas Eve card reading A night of waiting. The network keeps watch.">
+              <figcaption>Amboss’s Christmas Eve greeting to node operators keeping Lightning channels funded through the quiet hours. <span class="credit">Card by Amboss</span></figcaption>
+            </figure>
+            <p class="first"><q>Christmas Eve is a night of waiting, and of keeping watch.</q> Amboss credited the node operators, builders, and customers who keep the Lightning Network humming through the holiday [<a href="https://jumble.social/notes/nevent1qqsv8tfeunjvdw9q37emm6z40ksmacju806sph87t3skagucgg7d5nq84c7q8" target="_blank" rel="noopener noreferrer">s172</a>]. BTC Prague struck the same chord earlier in the morning, saluting quiet nodes running in closets for years before telling plebs to log off and call their people: <q>Your node will keep running.</q> [<a href="https://jumble.social/notes/nevent1qqsyxwcgah6wklrpv7gzwrvel5aktuednlxwjna7eksf99m7pfcuhhq2nt6x7" target="_blank" rel="noopener noreferrer">s127</a>, <a href="https://jumble.social/notes/nevent1qqs2jwsmyhwe2x4pczjh6pr82eq58kmw2gquzjxdgtd485rgl94twas7c62a9" target="_blank" rel="noopener noreferrer">s129</a>]</p>
+            <p>Overhead, NASA’s Astronomy Picture of the Day marked December 24 with NGC 2264 — the Christmas Tree Star Cluster in Monoceros — rendered in green interstellar gas and Chandra X-ray starlight [<a href="https://jumble.social/notes/nevent1qqsz9lrg804elalttlqe8n0mfw8ynf2neghxwaeyufun77cw5fyhfnqj2h29h" target="_blank" rel="noopener noreferrer">s190</a>].</p>
+          </article>
+        </div>
+
+        <div class="col span-4">
+          <article class="story">
+            <div class="kicker">Diary</div>
+            <h3 class="sub-head">Bredle Tins, Brining Turkeys, and Two Hemispheres</h3>
+            <p class="first">Across the time zones, the holiday arrived in wildly different climates. Jody Baer woke to four inches of fresh snow with her dog Lu snoring softly nearby [<a href="https://jumble.social/notes/nevent1qqswdjyvchps3hkrj0eya87nv07y82rzwq4rt5zem528mpfttgsrqnslh956a" target="_blank" rel="noopener noreferrer">s193</a>]; Derek Ross stared out at 60 degrees and pouring rain [<a href="https://jumble.social/notes/nevent1qqsqqqq900svsx0zqyghlcudamny7uf6ndnz2ff7lhznadrx30pdyqgkufdkr" target="_blank" rel="noopener noreferrer">s90</a>]; and Pete Winn headed for the pool at 36°C [<a href="https://jumble.social/notes/nevent1qqs870svrt43uwf0ct3022ult4cv695w87q0y0tejqtfk5ckf49nm3g54m3rf" target="_blank" rel="noopener noreferrer">s176</a>].</p>
+            <p>In the kitchens, Permanerd 🌱 💻 started the turkey brine [<a href="https://jumble.social/notes/nevent1qqs2zvq4tzs0v7s9s6tzvqd706xea8vndx7lt4lj88djnlwqhcc4kfq3gqkw4" target="_blank" rel="noopener noreferrer">s219</a>], Kräftig put a roast in the oven after tallying a 204-pound quarter beef at $5.40 a pound [<a href="https://jumble.social/notes/nevent1qqsqqqqqsl57uf40mwq2j5gsqe3v34g23zcvjd0m34m04je9z3fn8zgkgned4" target="_blank" rel="noopener noreferrer">s137</a>, <a href="https://jumble.social/notes/nevent1qqsqqqq8hudy56t6vnravhdm8q60fuvxpw6ussya2dv2q4qawseesjsl3ysvw" target="_blank" rel="noopener noreferrer">s199</a>], and Ryan Reynolds reported his mother would allow no deviation from beef tenderloin [<a href="https://jumble.social/notes/nevent1qqsyxd8a82xqlmfngqf7s8enmratgkj7ed2nk8cyfm3x9lvgmcu0qgg3wsr0r" target="_blank" rel="noopener noreferrer">s126</a>]. SimOne celebrated a neighbour’s annual tin of Alsatian <em>Bredle</em>: <q>The whole month we can smell the different biscuits being baked.</q> [<a href="https://jumble.social/notes/nevent1qqs84cskeprqn452rsfj27cmpkw32fqr83kf2rn6kwykwuyz7yulm0qh4zgpe" target="_blank" rel="noopener noreferrer">s351</a>]</p>
+            <p>From sunny El Salvador, Joe Martin closed Day 24 of his acoustic cover series with José Feliciano’s <em>Feliz Navidad</em> [<a href="https://jumble.social/notes/nevent1qqswtne0rxcgt9pnzav4s04xxkm0qrzdanva3v7k6rch4mlufl5wndsqkase0" target="_blank" rel="noopener noreferrer">s50</a>]. Noderunners Radio logged 379 songs on the day, including Johnny Cash and The Band [<a href="https://jumble.social/notes/nevent1qqspzlugczdfm80xjznt7ne2d4ply7uz4md0kqawgu9g7vhmhm9aaus7adhgh" target="_blank" rel="noopener noreferrer">s58</a>], while Zap Cooking detailed its December meal-planner overhaul for swapping Tuesday’s lasagna to spaghetti right in the grocery aisle [<a href="https://jumble.social/notes/nevent1qqstkvpp45h9mvs3f8k583lg2unkw95p7d7jy8g8cauw064jfdpwercky3yjv" target="_blank" rel="noopener noreferrer">s520</a>].</p>
+          </article>
+        </div>
+
+        <div class="col span-4">
+          <article class="story">
+            <div class="kicker">Art &amp; Marked Passages</div>
+            <h3 class="sub-head">Winter Trees and Slow Restraint</h3>
+            <figure>
+              <img src="https://blossom.primal.net/0c3c37bb5d5a6eda42e2d3337460a830767d3d9780182adc2bd7d98699cda8b0.jpg" alt="Painting of bare winter trees made on Christmas Eve morning by existing sprinkles">
+              <figcaption>Bare winter trees painted between breakfast and Christmas Eve departures. <span class="credit">Art by existing sprinkles</span></figcaption>
+            </figure>
+            <p class="first">Two highlighted passages stood out from the holiday scroll. 398ja marked Proton’s response to LaLiga’s piracy appeal: <q>LaLiga’s case rests on the idea that internet service providers and VPNs are responsible for people pirating football broadcasts. But that’s like holding Ford responsible for a bank heist because the thieves drove there in a Ford car.</q> [<a href="https://jumble.social/notes/nevent1qqsdv0xgn5qd643npyfzq4p93knmge3a68pd2myngv0h9lufh6sxzls8078j2" target="_blank" rel="noopener noreferrer">s513</a>]</p>
+            <p>Meanwhile 𝚋𝚊𝚝𝚜𝚒𝚚 surfaced a line from artist Makoto Fujimura on the gift of restraint in a tech-frenzied age: <q>It is to create slow, maculate art when everyone else seeks efficiency and immaculate ends.</q> [<a href="https://jumble.social/notes/nevent1qqs2wjg48zumr3gpgwe62xd0a6lh0wqw9wrse4fnammv5xtg7tewtmcq7kz3l" target="_blank" rel="noopener noreferrer">s519</a>] And for lighter fare, Boglander’s satirical Ballyeffin Beacon reported local leadership banning the letters X, B, and T by candlelight [<a href="https://jumble.social/notes/nevent1qqsymlfwqd6gn8avphm5eunydgl3sgme3u457w0pmd5g4lmvx4zdgasp5m8pd" target="_blank" rel="noopener noreferrer">s316</a>].</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-head">Desks &amp; Wires</div>
+      <div class="cols4">
+        <div class="cell">
+          <div class="box-head">App Releases</div>
+          <div class="wire-item"><strong><a href="https://zapstore.dev/apps/de.mptfire.woofwoof.foss" target="_blank" rel="noopener noreferrer">Woof Woof Offline — The App Checker</a></strong> — GPL-3.0 Android privacy and security inspector by 𝕞ptf with zero internet permission.</div>
+          <div class="wire-item"><strong><a href="https://zapstore.dev/apps/app.kiri.email" target="_blank" rel="noopener noreferrer">Kiri</a></strong> — TLS-only IMAP/SMTP email client for Android 16+ by jawsh, built to run without Google Play services.</div>
+          <div class="wire-item"><strong><a href="https://zapstore.dev/apps/club.paff.app" target="_blank" rel="noopener noreferrer">PAFF</a></strong> — Account-free BitTorrent player by Adam Soltys that streams films, shows, and albums while downloading.</div>
+          <div class="wire-item"><strong><a href="https://zapstore.dev/apps/app.thirdear" target="_blank" rel="noopener noreferrer">Third Ear</a></strong> &amp; <strong><a href="https://zapstore.dev/apps/today.cypherpunk.meshcorehub" target="_blank" rel="noopener noreferrer">MeshCore Hub</a></strong> — Android voice recorder with custom action buttons and a local MeshCore radio API by Juraj🏴💛🌘.</div>
+          <div class="wire-item"><strong>PeerLoom Quartet</strong> — Local-first, peer-to-peer apps from PeerLoom LLC: <a href="https://zapstore.dev/apps/com.pearpetal" target="_blank" rel="noopener noreferrer">PearPetal</a>, <a href="https://zapstore.dev/apps/com.pearcinema" target="_blank" rel="noopener noreferrer">PearCinema</a>, <a href="https://zapstore.dev/apps/com.peartune" target="_blank" rel="noopener noreferrer">PearTune</a>, and <a href="https://zapstore.dev/apps/com.peerloom.pearcare" target="_blank" rel="noopener noreferrer">PearCare</a>.</div>
+        </div>
+
+        <div class="cell">
+          <div class="box-head">Code &amp; Classifieds</div>
+          <div class="wire-item"><strong><a href="https://gitworkshop.dev/npub1xdhnr9mrv47kkrn95k6cwecearydeh8e895990n3acntwvmgk2dsdeeycm/iris-market" target="_blank" rel="noopener noreferrer">iris-market</a></strong> — Offline-first Nostr marketplace by Sirius Business Ltd sharing a Rust core across native apps, CLI, and MCP server.</div>
+          <div class="wire-item"><strong><a href="https://gitworkshop.dev/npub19ctmsmtf9jtehddhctwmnacwqtnkh0p43tafttrgzdgy0wlppcpq50zf83/nostrauction" target="_blank" rel="noopener noreferrer">NostrAuction</a></strong> — Decentralized Bitcoin auction nsite by 🔫 TheButterZone 🏴 with live relay bidding and block-height closing.</div>
+          <div class="wire-item"><strong><a href="https://gitworkshop.dev/npub1alptdev5srcw2hxg03567p4k6xs3lgj7f6545suc0rzp0xw98svse7rg94/cargo-limit" target="_blank" rel="noopener noreferrer">cargo-limit</a></strong> — Rust compiler wrapper by codonaft that suppresses warnings until errors are fixed.</div>
+          <div class="wire-item"><strong><a href="https://shopstr.market/listing/naddr1qqxkyctjv968gmmvdukngdfkqgszu7h787d03s7ujrtw3t90t4a2jf49fuxz9uw924c8xzwqt8lgxxcrqsqqqakzlg633t" target="_blank" rel="noopener noreferrer">Nikon 24-120 F4 serie G</a></strong> — 250.00 EUR, Verona (VR), seller’s condition: good. Via Barattolo Lightning escrow.</div>
+          <div class="wire-item"><strong><a href="https://shopstr.market/listing/naddr1qq8xyctjv968gmmvduknxdenxgpzqtn6lcle47xrmjgdd69v4awh42fx548scgh3c42hqucfcpvlaqcmqvzqqqrkcgtl6fmd" target="_blank" rel="noopener noreferrer">Sanpback</a></strong> — 35.00 EUR, Vicenza (VI), handmade black five-panel cap, seller’s condition: new.</div>
+          <div class="wire-item"><strong><a href="https://shopstr.market/listing/naddr1qq8xyctjv968gmmvduknxdenx5pzqtn6lcle47xrmjgdd69v4awh42fx548scgh3c42hqucfcpvlaqcmqvzqqqrkcgmp08ca" target="_blank" rel="noopener noreferrer">Magnifica Scatola madreperla e bronzo</a></strong> — 22.00 EUR, Italy, mother-of-pearl and bronze box, seller’s condition: like-new.</div>
+        </div>
+
+        <div class="cell">
+          <div class="box-head">Diary &amp; Calendar</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvf3nvcfkvcukvvmyxfsnwcnxxenx2dp3xypzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukvzvxs80" target="_blank" rel="noopener noreferrer">meetup bitcoiner Treviso</a></strong> — Mon, Dec 28, 2026 (20:30 CET), Treviso, Italy. Satoshi Spritz on AI and Bitcoin.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvvckxvtzvcukvvmyxfsnwcnxxucrgce3vypzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukv6tvqdq" target="_blank" rel="noopener noreferrer">BITCOIN MEET UP</a></strong> — Sat, Jan 2, 2027 (16:00 EAT), The Satoshi Hub, Kampala, Uganda.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvfjkyetpxq6nyvenxpjxydrxxyurwdp5vgpzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukvdtspug" target="_blank" rel="noopener noreferrer">North Jersey Bitcoin - BTC/NJB Birthdays Meetup!</a></strong> — Sat, Jan 9, 2027 (15:00 EST), Glen Rock, NJ.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvvmngvr9xq6nyvenxpjxydrxx93rjep3xupzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukvlaa7ec" target="_blank" rel="noopener noreferrer">Behind the Channel: A Conversation with Ben (BTC Sessions)</a></strong> — Sat, Jan 9, 2027 (16:00 MST), Denver, CO.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvf3nwc34vcukvvmyxfsnwcnxxenx2cfcvgpzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukvq84fpg" target="_blank" rel="noopener noreferrer">¿Es hora de jubilar el FIFO para Bitcoin?</a></strong> — Tue, Jan 19, 2027 (18:00 CET), Barcelona, Spain.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqjrgwfsve3r2eny94jnxe3h956xzdmp95ur2vpj95unje3sxy6kzdnxxumrqq3qztzpz9xepmxsry7jqdhjc32dh5wtktpnn9kjq5eupdwdq06gdn6sxpqqqp7tx2xdffx" target="_blank" rel="noopener noreferrer">NMNU presents City Radio Tech Rehearsal with the Battlebox.</a></strong> — Thu, Jan 21, 2027 (16:00 GMT), Leigh-on-Sea, UK.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvvckzwrrvcukvvmyxfsnwcnxxucrgdpc8ypzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukvw9lqrg" target="_blank" rel="noopener noreferrer">Bitcoin à Paris - BCE#4</a></strong> — Sat, Jan 30, 2027 (09:30 CET), Paris, France.</div>
+          <div class="wire-item"><strong><a href="https://njump.me/naddr1qqvrvc3jvvckxve5vcukvvmyxfsnwcnxxucrgenyvvpzqejwqu87yhnkmh8054yjnsx7gtk26zqspy6s0cjdu33zqagumda2qvzqqqrukvk0cszs" target="_blank" rel="noopener noreferrer">Renaissance Rodeo 2027</a></strong> — Sun, Jan 31, 2027 (14:00 CST), Lake Ilopango, El Salvador.</div>
+        </div>
+
+        <div class="cell">
+          <div class="box-head">Broadcasting</div>
+          <p class="note">Streams on air when this edition closed; start times in UTC.</p>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqjrgctzvcmr2c35956n2cnz956x2v3h943rydn994jnjdfcxccrjcf3xvcnyq3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwqaya4v" target="_blank" rel="noopener noreferrer">☕️🎄Cowboy Coffee Radio☃️❄️</a></strong> — zap.stream, started 19:51 UTC.</div>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqjr2wtzve3nyep595crjdrr956rqwfn943x2cek95ungcehx93xzc3nxp3r2q3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwssz2az" target="_blank" rel="noopener noreferrer">⚡ Lightning Goats ⚡ Live Goat Feeder</a></strong> — zap.stream, started 19:51 UTC.</div>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqjx2dp5xqerxce394jkxdry956xgcfh94snswf495mxyvrp8pjxycmpxpjrjq3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwvnwszl" target="_blank" rel="noopener noreferrer">Glass Radio</a></strong> — zap.stream, started 19:50 UTC.</div>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqjrvet9xsunydrz943xvctp956rsdm995unwvm9943njv3hxccnvv3exa3nqq3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwzyltu9" target="_blank" rel="noopener noreferrer">Cyberspace TV Live Stream</a></strong> — zap.stream, started 19:52 UTC.</div>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqjrvwp5xg6xxwfe95ursdpe956rvcfk95uxxefs94snjvtrvsekgvp3vvcxzq3qsjf300tngygmqtfkpyd0vcglld2msksjxe9fsjduzn2pccqjl9wsxpqqqpmxwq07ntn" target="_blank" rel="noopener noreferrer">The Road to ZamRock</a></strong> &amp; <strong><a href="https://zap.stream/naddr1qqjrvvpcxserxvrz943xgetp956rzdee94snxwpj95er2vnzvscnxdnrxa3rwq3qsjf300tngygmqtfkpyd0vcglld2msksjxe9fsjduzn2pccqjl9wsxpqqqpmxwety7cf" target="_blank" rel="noopener noreferrer">ScardustTV 24/7</a></strong> — Stream Road, started 19:51 UTC.</div>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqxhgam9de68jmmwv5knydphqgsd7shq86yu8v4qt2y4klqvu3hqc88pq5vfymwdnh9gugp7f9xjf8qrqsqqqan8m3cqcq" target="_blank" rel="noopener noreferrer">Tournaments, ladders and highscores</a></strong> — TWENTY ONE Esports, started 19:52 UTC.</div>
+          <div class="wire-item"><strong><a href="https://zap.stream/naddr1qqjrsd34vejkvwt995enzce3956rxvnr94skxvfj95uk2dtxxvmkxvfsxgmrsq3qvm0kq43djwdd4psjgdjgn9z6fm836c35dv7eg7x74z3n3ueq83jqxpqqqpmxwd85afq" target="_blank" rel="noopener noreferrer">laam ja len shen</a></strong> — 123🦈ปลาฉลามขึ้นบก, started 12:45 UTC.</div>
+
+          <aside class="box reverse">
+            <div class="box-head">The Instrument</div>
+            <p>The same 24-hour window read without the web-of-trust lens returned 400 notes. Of those, 0 also appear in the 400 ranked notes surfaced at trust floor 20. Zero overlap means the lens did all the work of selection today.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

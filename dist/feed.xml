@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 23 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>A Self-Funding E-Paper Screen and the Quiet Push to Own the Stack</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-24-B00B28.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-24-B00B28.html</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+      <description>On Christmas Eve, Tim Bouma wires an ESP32 display to pay its own AI tab over Bluetooth, while Logen tallies eighteen centralized services he helped leave behind this year.</description>
+    </item>
     <item>
       <title>Cryptography Under Fire, and the Pushback Against Rushing a Fix</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-23-789EE1.html</link>
