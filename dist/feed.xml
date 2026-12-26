@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 25 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Keeping the Server On: FIPS Leaves the Joke Stage for Madeira</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-26-225F48.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-26-225F48.html</guid>
+      <pubDate>Sat, 26 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Thirty-six years after Tim Berners-Lee taped a warning to a CERN workstation at Christmas, Sovereign Engineering calls a three-week FIPS cohort in Madeira as mesh nodes pass one thousand and builders spend the holiday wiring phones and Raspberry Pis directly into the fabric.</description>
+    </item>
     <item>
       <title>The Relay Runs on Code Its Operator Does Not Read</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-25-D1951C.html</link>
