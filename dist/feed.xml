@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sun, 27 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Routers Get Npubs as Mesh Builders Plan March Sprint in Madeira</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-28-496A9E.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-28-496A9E.html</guid>
+      <pubDate>Mon, 28 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Sovereign Engineering invokes Tim Berners-Lee’s 1990 CERN server note and Havana’s rooftop SNET to rally 21 days of FIPS work, while builders strip passwords off home routers in favor of local mesh logins.</description>
+    </item>
     <item>
       <title>Bitcoin Closes 2026 With Its First Down Year in Mining Difficulty</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-27-830CD9.html</link>
