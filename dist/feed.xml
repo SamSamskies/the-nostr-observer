@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 29 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>First Transatlantic Voice Call Crosses the FIPS Mesh</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-30-CA0F2F.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-30-CA0F2F.html</guid>
+      <pubDate>Wed, 30 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Two iPhones held an 18-minute encrypted voice call across the Atlantic over the FIPS mesh — reached by npub, with no carrier, no number, and zero cost.</description>
+    </item>
     <item>
       <title>U.S. Strikes Havana Port as Year Ends, Dividing the Network on Sovereignty</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-29-4B25C0.html</link>
