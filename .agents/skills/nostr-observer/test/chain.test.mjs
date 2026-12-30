@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { assess, REMEDY, writeRelays, rankProvider, blossomServers, rankedProbe } from '../scripts/chain.mjs'
+import { assess, REMEDY, writeRelays, rankProvider, blossomServers, rankedProbe, PROBE_LIMIT } from '../scripts/chain.mjs'
 
 const OBSERVER = 'aa'.repeat(32)
 const SERVICE = 'bb'.repeat(32)
@@ -98,6 +98,11 @@ test('an outbox-only 10040 whose probes match anonymous is not a resolved lens',
     ...ready, scoreListHere: false, probesMatch: false, probeObserved: 12, probeAnonymous: 12,
   })
   assert.equal(resolved.state, 'ready')
+  const thin = assess({
+    ...ready, scoreListHere: false, probesMatch: true,
+    probeObserved: PROBE_LIMIT - 1, probeAnonymous: PROBE_LIMIT - 1,
+  })
+  assert.equal(thin.state, 'ready')
 })
 
 test('null means NOT ASKED and yields checking, never a negative answer', () => {

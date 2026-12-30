@@ -99,12 +99,14 @@ export function blossomServers (event) {
  * with the plain-recency `include:spam` cut, so `sort:rank` is still doing
  * the sorting and the token only opens the door.
  */
+export const PROBE_LIMIT = 12
+
 export function rankedProbe (observerHex, since) {
   return {
     kinds: [1],
     since,
     search: observerHex ? `observer:${observerHex} sort:rank` : `${INCLUDE_SPAM} sort:rank`,
-    limit: 12,
+    limit: PROBE_LIMIT,
   }
 }
 
@@ -214,11 +216,13 @@ export function assess (facts) {
   }
   // An unresolvable `observer:` token becomes the anonymous ranking, and that
   // probe has no floor, so a count above zero is not proof the lens resolved.
-  // When the 10040 was found only off this relay, identical probes are that
-  // silent degradation.
+  // When the 10040 was found only off this relay, identical full pages are
+  // that silent degradation. A shorter page is the whole window: a resolved
+  // lens and the anonymous ranking both return every note, so a match there
+  // is a thin day rather than a failed token.
   if (facts.scoreListHere === false) {
     if (facts.probesMatch == null) return checking()
-    if (facts.probesMatch && facts.probeAnonymous > 0) {
+    if (facts.probesMatch && facts.probeObserved >= PROBE_LIMIT && facts.probeAnonymous >= PROBE_LIMIT) {
       link('ranked', 'broken', 'observed ranking matched anonymous')
       return verdict('lens-unresolved')
     }

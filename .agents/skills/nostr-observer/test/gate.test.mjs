@@ -12,7 +12,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { closeAll } from '../scripts/nostr.mjs'
 import { gather, storage } from '../scripts/readiness.mjs'
-import { assess } from '../scripts/chain.mjs'
+import { assess, PROBE_LIMIT } from '../scripts/chain.mjs'
 import { signEvent, pubkeyOf } from '../scripts/event.mjs'
 import { fakeRelay, event } from './fakerelay.mjs'
 
@@ -341,7 +341,8 @@ test('kind 10040 is read from a write relay past the first four', async () => {
 })
 
 test('an outbox-only 10040 does not open the gate when the ranked probe is anonymous', async () => {
-  // Same event id on both probes: the observer token did not change the ranking.
+  // A full page of the same ids: the observer token did not change the ranking.
+  const page = Array.from({ length: PROBE_LIMIT }, (_, n) => event(`e-anon-${n}`, { kind: 1 }))
   const search = await fakeRelay((filters, sub) => {
     const searchField = String(filters[0]?.search || '')
     if (!/observer:[0-9a-f]{64}/.test(searchField) && !searchField.includes('include:spam')) {
@@ -350,7 +351,7 @@ test('an outbox-only 10040 does not open the gate when the ranked probe is anony
     const kind = filters[0]?.kinds?.[0]
     const answer = {
       30382: [event('e-30382', { kind: 30382, pubkey: SERVICE, tags: [] })],
-      1: [event('e-anonymous', { kind: 1 })],
+      1: page,
     }[kind] || []
     return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
   })
