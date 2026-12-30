@@ -76,3 +76,63 @@ test('a refused read degrades to absent, not to a crash', async () => {
     assert.deepEqual(facts.writeRelays, [])
   } finally { closeAll(); await relay.close() }
 })
+
+test('kind 10002 falls back to discovery relays and kind 10040 to outbox relays without include:spam', async () => {
+  // Search relay has cards (30382) and ranked events (1), but missed 10002 and 10040.
+  const search = await fakeRelay((filters, sub) => {
+    const searchField = String(filters[0]?.search || '')
+    if (!/observer:[0-9a-f]{64}/.test(searchField) && !searchField.includes('include:spam')) {
+      return [['CLOSED', sub, REFUSAL]]
+    }
+    const kind = filters[0]?.kinds?.[0]
+    const answer = {
+      30382: [event('e-30382', { kind: 30382, pubkey: SERVICE, tags: [] })],
+      1: [event(`e-1-${sub}`, { kind: 1 })],
+    }[kind] || []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+
+  // Outbox relay refuses any filter carrying a `search` field (like standard relays).
+  const outbox = await fakeRelay((filters, sub) => {
+    assert.equal(filters[0]?.search, undefined, 'outbox relay must not receive include:spam')
+    const kind = filters[0]?.kinds?.[0]
+    const answer = kind === 10040
+      ? [event('e-10040', { kind: 10040, pubkey: OBSERVER, tags: [['30382:rank', SERVICE, 'wss://hint.example']] })]
+      : []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+
+  // Older 10002 on one discovery relay, newer 10002 pointing at `outbox` on another.
+  const staleDiscovery = await fakeRelay((filters, sub) => {
+    assert.equal(filters[0]?.search, undefined, 'discovery relay must not receive include:spam')
+    return [
+      ['EVENT', sub, event('e-10002-old', { kind: 10002, pubkey: OBSERVER, created_at: 100, tags: [['r', 'wss://stale.example']] })],
+      ['EOSE', sub],
+    ]
+  })
+  const freshDiscovery = await fakeRelay((filters, sub) => {
+    assert.equal(filters[0]?.search, undefined, 'discovery relay must not receive include:spam')
+    return [
+      ['EVENT', sub, event('e-10002-new', { kind: 10002, pubkey: OBSERVER, created_at: 200, tags: [['r', outbox.url]] })],
+      ['EOSE', sub],
+    ]
+  })
+
+  try {
+    const facts = await gather(OBSERVER, search.url, 1_786_800_000, {
+      discoveryRelays: [staleDiscovery.url, freshDiscovery.url],
+      outboxFallback: true,
+    })
+    assert.equal(facts.relayListSeen, true)
+    assert.deepEqual(facts.writeRelays, [outbox.url])
+    assert.equal(facts.scoreListSeen, true)
+    assert.equal(facts.rankService, SERVICE)
+    assert.equal(facts.rankRelay, 'wss://hint.example')
+    assert.equal(facts.scoresHere, true)
+    assert.ok(facts.probeObserved > 0)
+    assert.ok(facts.probeAnonymous > 0)
+  } finally {
+    closeAll()
+    await Promise.all([search.close(), outbox.close(), staleDiscovery.close(), freshDiscovery.close()])
+  }
+})
