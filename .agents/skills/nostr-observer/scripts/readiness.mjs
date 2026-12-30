@@ -179,7 +179,10 @@ export async function gather (observerHex, relay, since, options = {}) {
     writeRelays: writes,
     relayListSeen: relayListEvent != null,
     scoreListSeen: scoreListEvent != null,
-    scoreListHere: searchScoreEvent != null,
+    // True only when this relay held the 10040 the chain is following. A
+    // stale search copy must not skip the anonymous-probe check after a
+    // newer outbox list wins.
+    scoreListHere: searchScoreEvent != null && searchScoreEvent === scoreListEvent,
     rankService: provider?.service ?? null,
     rankRelay: provider?.relay ?? null,
     scoresHere: provider ? card != null : null,

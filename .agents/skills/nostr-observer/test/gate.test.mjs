@@ -383,3 +383,53 @@ test('an outbox-only 10040 does not open the gate when the ranked probe is anony
     await Promise.all([search.close(), outbox.close(), discovery.close()])
   }
 })
+
+test('a stale search-relay 10040 does not skip the unresolved-lens check', async () => {
+  // Search still holds an older list with no rank; the write relay holds the
+  // current one. Following that list while treating the stale copy as "here"
+  // would open the gate on a silent anonymous ranking.
+  const page = Array.from({ length: PROBE_LIMIT }, (_, n) => event(`e-anon-${n}`, { kind: 1 }))
+  const search = await fakeRelay((filters, sub) => {
+    const searchField = String(filters[0]?.search || '')
+    if (!/observer:[0-9a-f]{64}/.test(searchField) && !searchField.includes('include:spam')) {
+      return [['CLOSED', sub, REFUSAL]]
+    }
+    const kind = filters[0]?.kinds?.[0]
+    const answer = {
+      10040: [event('e-10040-stale', {
+        kind: 10040, pubkey: READER, created_at: 100, tags: [['30382:followers', SERVICE, 'wss://hint.example']],
+      })],
+      30382: [event('e-30382', { kind: 30382, pubkey: SERVICE, tags: [] })],
+      1: page,
+    }[kind] || []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+  const outbox = await fakeRelay((filters, sub) => {
+    const kind = filters[0]?.kinds?.[0]
+    const answer = kind === 10040
+      ? [signed(10040, { created_at: 200, tags: [['30382:rank', SERVICE, 'wss://hint.example']] })]
+      : []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+  const discovery = await fakeRelay((filters, sub) => [
+    ['EVENT', sub, signed(10002, { tags: [['r', outbox.url]] })],
+    ['EOSE', sub],
+  ])
+
+  try {
+    const facts = await gather(READER, search.url, 1_786_800_000, {
+      discoveryRelays: [discovery.url],
+      outboxFallback: true,
+    })
+    assert.equal(facts.scoreListSeen, true)
+    assert.equal(facts.scoreListHere, false)
+    assert.equal(facts.rankService, SERVICE)
+    assert.equal(facts.scoresHere, true)
+    assert.equal(facts.probesMatch, true)
+    assert.equal(assess(facts).ready, false)
+    assert.equal(assess(facts).state, 'lens-unresolved')
+  } finally {
+    closeAll()
+    await Promise.all([search.close(), outbox.close(), discovery.close()])
+  }
+})

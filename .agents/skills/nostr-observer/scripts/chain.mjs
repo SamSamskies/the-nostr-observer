@@ -154,7 +154,7 @@ export const REMEDY = {
  *   writeRelays    string[] | null   `seen` distinguishes an empty list from no list
  *   relayListSeen  boolean
  *   scoreListSeen  boolean | null
- *   scoreListHere  boolean | null    true when the search relay itself held the 10040
+ *   scoreListHere  boolean | null    true when the search relay held the 10040 this chain follows
  *   rankService    string | null
  *   rankRelay      string | null
  *   scoresHere     boolean | null    present/absent; never a fraction, see readiness.mjs
@@ -216,10 +216,10 @@ export function assess (facts) {
   }
   // An unresolvable `observer:` token becomes the anonymous ranking, and that
   // probe has no floor, so a count above zero is not proof the lens resolved.
-  // When the 10040 was found only off this relay, identical full pages are
-  // that silent degradation. A shorter page is the whole window: a resolved
-  // lens and the anonymous ranking both return every note, so a match there
-  // is a thin day rather than a failed token.
+  // When the 10040 this chain follows was not the copy this relay held,
+  // identical full pages are that silent degradation. A shorter page is the
+  // whole window: a resolved lens and the anonymous ranking both return every
+  // note, so a match there is a thin day rather than a failed token.
   if (facts.scoreListHere === false) {
     if (facts.probesMatch == null) return checking()
     if (facts.probesMatch && facts.probeObserved >= PROBE_LIMIT && facts.probeAnonymous >= PROBE_LIMIT) {
