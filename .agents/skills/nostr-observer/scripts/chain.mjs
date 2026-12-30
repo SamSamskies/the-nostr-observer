@@ -138,6 +138,10 @@ export const REMEDY = {
     say: 'Almost there. Your cards are stored but the trust projection has not run for your service yet.',
     do: 'Nothing for you to do - this clears on its own. Try again later.',
   },
+  'lens-unresolved': {
+    say: 'This relay cannot rank through your web of trust yet.',
+    do: 'Your kind 10040 was found on your write relays, but a ranked read here came back the same as the anonymous ranking. Wait and try again.',
+  },
   ready: { say: 'Ready.', do: null },
 }
 
@@ -148,11 +152,13 @@ export const REMEDY = {
  *   writeRelays    string[] | null   `seen` distinguishes an empty list from no list
  *   relayListSeen  boolean
  *   scoreListSeen  boolean | null
+ *   scoreListHere  boolean | null    true when the search relay itself held the 10040
  *   rankService    string | null
  *   rankRelay      string | null
  *   scoresHere     boolean | null    present/absent; never a fraction, see readiness.mjs
  *   probeObserved  number | null     rows the observed read returned
  *   probeAnonymous number | null     rows the anonymous read returned
+ *   probesMatch    boolean | null    observed and anonymous probes returned the same ids
  */
 export function assess (facts) {
   const chain = []
@@ -205,6 +211,17 @@ export function assess (facts) {
   if (facts.probeAnonymous > 0 && facts.probeObserved === 0) {
     link('ranked', 'broken', `observed=0 anonymous=${facts.probeAnonymous}`)
     return verdict('projection-pending')
+  }
+  // An unresolvable `observer:` token becomes the anonymous ranking, and that
+  // probe has no floor, so a count above zero is not proof the lens resolved.
+  // When the 10040 was found only off this relay, identical probes are that
+  // silent degradation.
+  if (facts.scoreListHere === false) {
+    if (facts.probesMatch == null) return checking()
+    if (facts.probesMatch && facts.probeAnonymous > 0) {
+      link('ranked', 'broken', 'observed ranking matched anonymous')
+      return verdict('lens-unresolved')
+    }
   }
   link('ranked', 'ok', `observed=${facts.probeObserved} anonymous=${facts.probeAnonymous}`)
   return verdict('ready')

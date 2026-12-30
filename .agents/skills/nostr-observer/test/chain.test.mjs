@@ -84,17 +84,34 @@ test('a genuinely quiet window is ready, not broken', () => {
   assert.equal(verdict.state, 'ready')
 })
 
+test('an outbox-only 10040 whose probes match anonymous is not a resolved lens', () => {
+  const unresolved = assess({
+    ...ready, scoreListHere: false, probesMatch: true, probeObserved: 12, probeAnonymous: 12,
+  })
+  assert.equal(unresolved.state, 'lens-unresolved')
+  assert.equal(status(unresolved, 'ranked'), 'broken')
+  const quiet = assess({
+    ...ready, scoreListHere: false, probesMatch: true, probeObserved: 0, probeAnonymous: 0,
+  })
+  assert.equal(quiet.state, 'ready')
+  const resolved = assess({
+    ...ready, scoreListHere: false, probesMatch: false, probeObserved: 12, probeAnonymous: 12,
+  })
+  assert.equal(resolved.state, 'ready')
+})
+
 test('null means NOT ASKED and yields checking, never a negative answer', () => {
   assert.equal(assess({ ...ready, writeRelays: null }).state, 'checking')
   assert.equal(assess({ ...ready, scoreListSeen: null }).state, 'checking')
   assert.equal(assess({ ...ready, scoresHere: null }).state, 'checking')
   assert.equal(assess({ ...ready, probeObserved: null }).state, 'checking')
   assert.equal(assess({ ...ready, probeAnonymous: null }).state, 'checking')
+  assert.equal(assess({ ...ready, scoreListHere: false, probesMatch: null }).state, 'checking')
 })
 
 test('every reachable state has a remedy with something to say', () => {
   for (const state of ['no-relay-list', 'no-usable-relays', 'no-score-list', 'no-rank-service',
-    'no-scores-yet', 'projection-pending', 'ready', 'checking']) {
+    'no-scores-yet', 'projection-pending', 'lens-unresolved', 'ready', 'checking']) {
     assert.ok(REMEDY[state]?.say, `${state} has no sentence`)
   }
 })

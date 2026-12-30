@@ -24,6 +24,7 @@
 // Usage: node readiness.mjs <npub> [--relay wss://...] [--json out.json]
 
 import { req, one, toHex, toNpub, closeAll, INCLUDE_SPAM } from './nostr.mjs'
+import { verified } from './event.mjs'
 import {
   assess, REMEDY, writeRelays, rankProvider, blossomServers, rankedProbe,
   KIND_RELAY_LIST, KIND_TRUST_PROVIDERS, KIND_CONTACT_CARD, KIND_BLOSSOM_SERVERS,
@@ -55,16 +56,34 @@ function isLoopback (url) {
 /**
  * A fallback relay is not this skill's search relay. `req` keeps any EVENT that
  * carries an id, so a mismatched or substituted event would otherwise win on
- * `created_at` and become the write list or the rank service. Kind and pubkey
- * are the fields the later links read; the skill holds no schnorr verifier.
+ * `created_at` and become the write list or the rank service.
  */
-function answers (event, filter) {
+function answers (event, filter, { signed = false } = {}) {
   if (!event || !Number.isFinite(event.created_at)) return false
   const kind = filter.kinds?.[0]
   const author = filter.authors?.[0]
   if (kind != null && event.kind !== kind) return false
   if (author && String(event.pubkey || '').toLowerCase() !== String(author).toLowerCase()) return false
+  if (signed && !verified(event)) return false
   return true
+}
+
+function newest (events, filter, options) {
+  return (events || [])
+    .filter((event) => answers(event, filter, options))
+    .sort((a, b) => b.created_at - a.created_at)[0] || null
+}
+
+function newer (left, right) {
+  if (!left) return right
+  if (!right) return left
+  return left.created_at >= right.created_at ? left : right
+}
+
+function sameEvents (left, right) {
+  if (left.length !== right.length) return false
+  const ids = (events) => events.map((event) => event.id).sort().join()
+  return ids(left) === ids(right)
 }
 
 /**
@@ -84,9 +103,7 @@ async function newestFrom (relays, filter, label) {
       .then((result) => result.events)
       .catch(() => []))
   )
-  return found.flat()
-    .filter((event) => answers(event, filter))
-    .sort((a, b) => b.created_at - a.created_at)[0] || null
+  return newest(found.flat(), filter, { signed: true })
 }
 
 function arg (name, fallback = null) {
@@ -115,35 +132,38 @@ export async function gather (observerHex, relay, since, options = {}) {
   // Each lookup says `include:spam` because the relay's auth gate CLOSES a
   // tokenless query — see INCLUDE_SPAM. The reader's own 10002 is exactly the
   // kind of plain read the gate refuses.
-  let [relayListEvent, scoreListEvent] = await Promise.all([
-    one(relay, { kinds: [KIND_RELAY_LIST], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10002' }),
-    one(relay, { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex], search: INCLUDE_SPAM }, { label: 'kind 10040' }),
+  const listFilter = { kinds: [KIND_RELAY_LIST], authors: [observerHex] }
+  const scoreFilter = { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex] }
+  // Discovery runs even when the search relay answered: that mirror can lag,
+  // and an older 10002 would otherwise hide the current write list.
+  const discoveryRead = discoveryRelays.length > 0
+    ? newestFrom(discoveryRelays, listFilter, 'kind 10002 (discovery)')
+    : Promise.resolve(null)
+
+  const [searchList, searchScore, discoveredList] = await Promise.all([
+    req(relay, { ...listFilter, search: INCLUDE_SPAM }, { label: 'kind 10002' }),
+    req(relay, { ...scoreFilter, search: INCLUDE_SPAM }, { label: 'kind 10040' }),
+    discoveryRead,
   ])
 
-  // The search relay mirrors kind 10002 best-effort and can miss an account or
-  // return partial results during index degradation. Fall back to popular
-  // discovery relays (without `include:spam`) before declaring no-relay-list.
-  if (!relayListEvent && discoveryRelays.length > 0) {
-    relayListEvent = await newestFrom(
-      discoveryRelays,
-      { kinds: [KIND_RELAY_LIST], authors: [observerHex] },
-      'kind 10002 (discovery)'
-    )
-  }
-
+  const relayListEvent = newer(newest(searchList.events, listFilter), discoveredList)
   const writes = writeRelays(relayListEvent) ?? []
+  const searchScoreEvent = newest(searchScore.events, scoreFilter)
 
-  // Same for kind 10040: if the search relay did not mirror it, ask the
-  // reader's own outbox relays discovered above. Link 3 (kind 30382) and
-  // link 4 (ranked probes) still run strictly against the search relay.
-  if (!scoreListEvent && outboxFallback && writes.length > 0) {
-    const outbox = writes.filter((url) => normalizeRelay(url) !== searchKey).slice(0, 4)
-    scoreListEvent = await newestFrom(
+  // Same for kind 10040: ask every write relay, then keep the newest copy.
+  // Link 3 (kind 30382) and link 4 (ranked probes) still run strictly against
+  // the search relay. A 10040 that exists only on the outbox does not by
+  // itself mean this relay can resolve `observer:<pk>`.
+  let outboxScoreEvent = null
+  if (outboxFallback && writes.length > 0) {
+    const outbox = writes.filter((url) => normalizeRelay(url) !== searchKey)
+    outboxScoreEvent = await newestFrom(
       outbox,
-      { kinds: [KIND_TRUST_PROVIDERS], authors: [observerHex] },
+      scoreFilter,
       'kind 10040 (outbox)'
     )
   }
+  const scoreListEvent = newer(searchScoreEvent, outboxScoreEvent)
 
   const provider = rankProvider(scoreListEvent)
 
@@ -159,11 +179,13 @@ export async function gather (observerHex, relay, since, options = {}) {
     writeRelays: writes,
     relayListSeen: relayListEvent != null,
     scoreListSeen: scoreListEvent != null,
+    scoreListHere: searchScoreEvent != null,
     rankService: provider?.service ?? null,
     rankRelay: provider?.relay ?? null,
     scoresHere: provider ? card != null : null,
     probeObserved: observed.events.length,
     probeAnonymous: anonymous.events.length,
+    probesMatch: sameEvents(observed.events, anonymous.events),
   }
 }
 
