@@ -99,12 +99,14 @@ export function blossomServers (event) {
  * with the plain-recency `include:spam` cut, so `sort:rank` is still doing
  * the sorting and the token only opens the door.
  */
+export const PROBE_LIMIT = 12
+
 export function rankedProbe (observerHex, since) {
   return {
     kinds: [1],
     since,
     search: observerHex ? `observer:${observerHex} sort:rank` : `${INCLUDE_SPAM} sort:rank`,
-    limit: 12,
+    limit: PROBE_LIMIT,
   }
 }
 
@@ -138,6 +140,10 @@ export const REMEDY = {
     say: 'Almost there. Your cards are stored but the trust projection has not run for your service yet.',
     do: 'Nothing for you to do - this clears on its own. Try again later.',
   },
+  'lens-unresolved': {
+    say: 'This relay cannot rank through your web of trust yet.',
+    do: 'Your kind 10040 was found on your write relays, but a ranked read here came back the same as the anonymous ranking. Wait and try again.',
+  },
   ready: { say: 'Ready.', do: null },
 }
 
@@ -148,11 +154,13 @@ export const REMEDY = {
  *   writeRelays    string[] | null   `seen` distinguishes an empty list from no list
  *   relayListSeen  boolean
  *   scoreListSeen  boolean | null
+ *   scoreListHere  boolean | null    true when the search relay held the 10040 this chain follows
  *   rankService    string | null
  *   rankRelay      string | null
  *   scoresHere     boolean | null    present/absent; never a fraction, see readiness.mjs
  *   probeObserved  number | null     rows the observed read returned
  *   probeAnonymous number | null     rows the anonymous read returned
+ *   probesMatch    boolean | null    observed and anonymous probes returned the same ids
  */
 export function assess (facts) {
   const chain = []
@@ -205,6 +213,19 @@ export function assess (facts) {
   if (facts.probeAnonymous > 0 && facts.probeObserved === 0) {
     link('ranked', 'broken', `observed=0 anonymous=${facts.probeAnonymous}`)
     return verdict('projection-pending')
+  }
+  // An unresolvable `observer:` token becomes the anonymous ranking, and that
+  // probe has no floor, so a count above zero is not proof the lens resolved.
+  // When the 10040 this chain follows was not the copy this relay held,
+  // identical full pages are that silent degradation. A shorter page is the
+  // whole window: a resolved lens and the anonymous ranking both return every
+  // note, so a match there is a thin day rather than a failed token.
+  if (facts.scoreListHere === false) {
+    if (facts.probesMatch == null) return checking()
+    if (facts.probesMatch && facts.probeObserved >= PROBE_LIMIT && facts.probeAnonymous >= PROBE_LIMIT) {
+      link('ranked', 'broken', 'observed ranking matched anonymous')
+      return verdict('lens-unresolved')
+    }
   }
   link('ranked', 'ok', `observed=${facts.probeObserved} anonymous=${facts.probeAnonymous}`)
   return verdict('ready')

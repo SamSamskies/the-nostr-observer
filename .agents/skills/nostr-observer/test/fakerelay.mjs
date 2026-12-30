@@ -59,7 +59,8 @@ function decode (buffer) {
  *
  * `respond(filters, sub)` returns an array of frames to send, each either a
  * ready-made array (sent as JSON) or the string 'silence' meaning send nothing
- * at all and leave the subscription hanging.
+ * at all and leave the subscription hanging. A promise of that array is also
+ * accepted, so a test can hold the answer past a clock this skill uses.
  */
 export async function fakeRelay (respond) {
   const sockets = new Set()
@@ -80,7 +81,7 @@ export async function fakeRelay (respond) {
     socket.on('error', () => sockets.delete(socket))
 
     let buffer = Buffer.alloc(0)
-    socket.on('data', (chunk) => {
+    socket.on('data', async (chunk) => {
       buffer = Buffer.concat([buffer, chunk])
       const { frames, rest } = decode(buffer)
       buffer = rest
@@ -90,7 +91,9 @@ export async function fakeRelay (respond) {
         try { message = JSON.parse(frame) } catch { continue }
         if (!Array.isArray(message) || message[0] !== 'REQ') continue
         const [, sub, ...filters] = message
-        for (const out of respond(filters, sub)) {
+        const answers = respond(filters, sub)
+        const outs = answers && typeof answers.then === 'function' ? await answers : answers
+        for (const out of outs) {
           if (out === 'silence') break
           socket.write(encode(JSON.stringify(out)))
         }
