@@ -41,8 +41,6 @@ export const DISCOVERY_RELAYS = [
   'wss://indexer.coracle.social',
 ]
 
-const FALLBACK_IDLE_MS = 5_000
-
 const normalizeRelay = (url) => String(url || '').trim().replace(/\/+$/, '').toLowerCase()
 
 function isLoopback (url) {
@@ -78,8 +76,11 @@ async function newestFrom (relays, filter, label) {
   if (!relays.length) return null
   // `one` keeps a single newest event before we can reject it, so a newer
   // substitute on the same relay would hide the matching one. Collect first.
+  // Default idle, same as every other read: the clock starts before the
+  // websocket is open, and the relay that actually holds the event is often
+  // the slow one.
   const found = await Promise.all(
-    relays.map((url) => req(url, filter, { idleMs: FALLBACK_IDLE_MS, label })
+    relays.map((url) => req(url, filter, { label })
       .then((result) => result.events)
       .catch(() => []))
   )

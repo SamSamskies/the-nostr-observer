@@ -193,3 +193,44 @@ test('a newer fallback event for the wrong kind or pubkey does not become the le
     await Promise.all([search.close(), outbox.close(), honest.close(), impostor.close(), wrongKind.close()])
   }
 })
+
+test('a slow discovery relay that holds kind 10002 is still waited for', async () => {
+  // Search missed the 10002; the other facts are on the search relay so this
+  // test is only about the fallback clock.
+  const search = await fakeRelay((filters, sub) => {
+    const searchField = String(filters[0]?.search || '')
+    if (!/observer:[0-9a-f]{64}/.test(searchField) && !searchField.includes('include:spam')) {
+      return [['CLOSED', sub, REFUSAL]]
+    }
+    const kind = filters[0]?.kinds?.[0]
+    const answer = {
+      10040: [event('e-10040', { kind: 10040, pubkey: OBSERVER, tags: [['30382:rank', SERVICE, 'wss://hint.example']] })],
+      30382: [event('e-30382', { kind: 30382, pubkey: SERVICE, tags: [] })],
+      1: [event(`e-1-${sub}`, { kind: 1 })],
+    }[kind] || []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+
+  const empty = await fakeRelay((filters, sub) => [['EOSE', sub]])
+  // Six seconds: long enough that a shortened fallback clock would give up,
+  // short enough for the default idle every other read already uses.
+  const slow = await fakeRelay(async (filters, sub) => {
+    await new Promise((done) => setTimeout(done, 6_000))
+    return [
+      ['EVENT', sub, event('e-10002', { kind: 10002, pubkey: OBSERVER, tags: [['r', 'wss://one.example']] })],
+      ['EOSE', sub],
+    ]
+  })
+
+  try {
+    const facts = await gather(OBSERVER, search.url, 1_786_800_000, {
+      discoveryRelays: [empty.url, slow.url],
+    })
+    assert.equal(facts.relayListSeen, true)
+    assert.deepEqual(facts.writeRelays, ['wss://one.example'])
+    assert.equal(facts.scoreListSeen, true)
+  } finally {
+    closeAll()
+    await Promise.all([search.close(), empty.close(), slow.close()])
+  }
+})
