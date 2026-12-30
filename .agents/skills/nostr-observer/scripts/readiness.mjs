@@ -55,16 +55,37 @@ function isLoopback (url) {
 }
 
 /**
+ * A fallback relay is not this skill's search relay. `req` keeps any EVENT that
+ * carries an id, so a mismatched or substituted event would otherwise win on
+ * `created_at` and become the write list or the rank service. Kind and pubkey
+ * are the fields the later links read; the skill holds no schnorr verifier.
+ */
+function answers (event, filter) {
+  if (!event || !Number.isFinite(event.created_at)) return false
+  const kind = filter.kinds?.[0]
+  const author = filter.authors?.[0]
+  if (kind != null && event.kind !== kind) return false
+  if (author && String(event.pubkey || '').toLowerCase() !== String(author).toLowerCase()) return false
+  return true
+}
+
+/**
  * Query a set of standard relays (without `include:spam`, which is specific to
  * the search relay's auth gate and may be rejected by relays without NIP-50)
  * and return the newest matching replaceable event, or null.
  */
 async function newestFrom (relays, filter, label) {
   if (!relays.length) return null
+  // `one` keeps a single newest event before we can reject it, so a newer
+  // substitute on the same relay would hide the matching one. Collect first.
   const found = await Promise.all(
-    relays.map((url) => one(url, filter, { idleMs: FALLBACK_IDLE_MS, label }).catch(() => null))
+    relays.map((url) => req(url, filter, { idleMs: FALLBACK_IDLE_MS, label })
+      .then((result) => result.events)
+      .catch(() => []))
   )
-  return found.filter(Boolean).sort((a, b) => b.created_at - a.created_at)[0] || null
+  return found.flat()
+    .filter((event) => answers(event, filter))
+    .sort((a, b) => b.created_at - a.created_at)[0] || null
 }
 
 function arg (name, fallback = null) {

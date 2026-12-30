@@ -136,3 +136,60 @@ test('kind 10002 falls back to discovery relays and kind 10040 to outbox relays 
     await Promise.all([search.close(), outbox.close(), staleDiscovery.close(), freshDiscovery.close()])
   }
 })
+
+test('a newer fallback event for the wrong kind or pubkey does not become the lens', async () => {
+  // Search relay missed 10002 and 10040, same as the fallback above.
+  const search = await fakeRelay((filters, sub) => {
+    const searchField = String(filters[0]?.search || '')
+    if (!/observer:[0-9a-f]{64}/.test(searchField) && !searchField.includes('include:spam')) {
+      return [['CLOSED', sub, REFUSAL]]
+    }
+    const kind = filters[0]?.kinds?.[0]
+    const answer = {
+      30382: [event('e-30382', { kind: 30382, pubkey: SERVICE, tags: [] })],
+      1: [event(`e-1-${sub}`, { kind: 1 })],
+    }[kind] || []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+
+  const outbox = await fakeRelay((filters, sub) => {
+    const kind = filters[0]?.kinds?.[0]
+    // A newer 10040 signed by somebody else must not name the rank service.
+    const answer = kind === 10040
+      ? [
+          event('e-10040', { kind: 10040, pubkey: OBSERVER, created_at: 200, tags: [['30382:rank', SERVICE, 'wss://hint.example']] }),
+          event('e-10040-other', { kind: 10040, pubkey: 'cc'.repeat(32), created_at: 300, tags: [['30382:rank', 'dd'.repeat(32), 'wss://evil.example']] }),
+        ]
+      : []
+    return [...answer.map((e) => ['EVENT', sub, e]), ['EOSE', sub]]
+  })
+
+  const honest = await fakeRelay((filters, sub) => [
+    ['EVENT', sub, event('e-10002', { kind: 10002, pubkey: OBSERVER, created_at: 200, tags: [['r', outbox.url]] })],
+    ['EOSE', sub],
+  ])
+  // Newer, but not the reader's relay list: wrong author, then wrong kind.
+  const impostor = await fakeRelay((filters, sub) => [
+    ['EVENT', sub, event('e-10002-other', { kind: 10002, pubkey: 'cc'.repeat(32), created_at: 400, tags: [['r', 'wss://evil.example']] })],
+    ['EOSE', sub],
+  ])
+  const wrongKind = await fakeRelay((filters, sub) => [
+    ['EVENT', sub, event('e-1-as-list', { kind: 1, pubkey: OBSERVER, created_at: 500, tags: [['r', 'wss://evil.example']] })],
+    ['EOSE', sub],
+  ])
+
+  try {
+    const facts = await gather(OBSERVER, search.url, 1_786_800_000, {
+      discoveryRelays: [honest.url, impostor.url, wrongKind.url],
+      outboxFallback: true,
+    })
+    assert.equal(facts.relayListSeen, true)
+    assert.deepEqual(facts.writeRelays, [outbox.url])
+    assert.equal(facts.scoreListSeen, true)
+    assert.equal(facts.rankService, SERVICE)
+    assert.equal(facts.rankRelay, 'wss://hint.example')
+  } finally {
+    closeAll()
+    await Promise.all([search.close(), outbox.close(), honest.close(), impostor.close(), wrongKind.close()])
+  }
+})
