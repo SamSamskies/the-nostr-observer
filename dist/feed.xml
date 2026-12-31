@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 30 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Waystone Keeps secp256k1 as NSA Advisory Rattles Bitcoin</title>
+      <link>https://thenostrobserver.vercel.app/observer-2026-12-31-6EB0BF.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2026-12-31-6EB0BF.html</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A five-agency post-quantum advisory and an AI cryptography scare push Waystone and Hashstone toward consensus on optional bc1z addresses, even as skeptics point to a $36 million hack on a quantum-ready chain.</description>
+    </item>
     <item>
       <title>First Transatlantic Voice Call Crosses the FIPS Mesh</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-30-CA0F2F.html</link>
