@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Alex Gleason Unveils the Ankh Protocol as a “Spiritual Successor to Nostr”</title>
+      <link>https://thenostrobserver.vercel.app/observer-2027-01-01-DD7E99.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2027-01-01-DD7E99.html</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
+      <description>Alex Gleason opens 2027 by unveiling ankh.social alongside live Ditto bridge posts and early community repos, landing squarely in Nostr’s own debate over communities versus the town square.</description>
+    </item>
     <item>
       <title>Waystone Keeps secp256k1 as NSA Advisory Rattles Bitcoin</title>
       <link>https://thenostrobserver.vercel.app/observer-2026-12-31-6EB0BF.html</link>
