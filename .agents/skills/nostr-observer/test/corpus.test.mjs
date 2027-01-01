@@ -151,7 +151,8 @@ test('vouched filter scopes to authors in the same window with include:spam', ()
   assert.deepEqual(filter, { kinds: [1, 30023], since: SINCE, until: UNTIL, authors: [SOMEBODY], limit: 100, search: 'include:spam' })
 })
 
-test('mergeVouched routes by kind, deduplicates, drops reader own posts, and sorts newest first', () => {
+test('mergeVouched routes by kind, enforces vouched pubkeys, deduplicates, drops reader own posts, and sorts newest first', () => {
+  const STRANGER = 'cc'.repeat(32)
   const desks = {
     notes: [{ id: '1', kind: 1, pubkey: SOMEBODY, created_at: 100, tags: [] }],
     articles: [],
@@ -163,10 +164,23 @@ test('mergeVouched routes by kind, deduplicates, drops reader own posts, and sor
     { id: '3', kind: 1, pubkey: OBSERVER, created_at: 300, tags: [] },
     { id: '4', kind: 30023, pubkey: SOMEBODY, created_at: 150, tags: [] },
     { id: '5', kind: 30311, pubkey: SOMEBODY, created_at: 160, tags: [['status', 'ended']] },
+    { id: '6', kind: 1, pubkey: STRANGER, created_at: 250, tags: [] },
   ]
-  const added = mergeVouched(desks, OBSERVER, incoming)
+  const added = mergeVouched(desks, OBSERVER, [SOMEBODY], incoming)
   assert.equal(added, 2)
   assert.deepEqual(desks.notes.map((e) => e.id), ['2', '1'])
   assert.deepEqual(desks.articles.map((e) => e.id), ['4'])
   assert.deepEqual(desks.live, [])
+})
+
+test('digest Instrument line uses pre-merge rankedNotes count rather than inflated post-merge notes length', async () => {
+  const { digest } = await import('../scripts/corpus.mjs')
+  const mk = (id) => ({ id: id.padStart(64, '0'), pubkey: SOMEBODY, kind: 1, created_at: 1_786_900_000, content: 'hi', tags: [] })
+  const text = digest({
+    observerNpub: 'n', relay: 'r', floor: 20, since: 0, until: 1, code: 'A',
+    vouched: ['npub1vouched'], vouchedAdded: 2, rankedNotes: 1, rankedEvents: 1, rankedVoices: 1,
+    desks: { notes: [mk('1'), mk('2'), mk('3')] },
+    control: [mk('1'), mk('9')], overlap: 1, profiles: {}, art: [],
+  })
+  assert.match(text, /Of those, 1 also appear in the 1 ranked notes\./)
 })

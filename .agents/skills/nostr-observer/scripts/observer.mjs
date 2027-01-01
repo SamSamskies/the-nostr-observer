@@ -44,16 +44,19 @@ export function writerMetadata (corpus, reader) {
   const date = `${part('year')}-${part('month')}-${part('day')}`
   const dateline = new Intl.DateTimeFormat('en-US', { timeZone: reader.timezone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(end)
   const clock = new Intl.DateTimeFormat('en-US', { timeZone: reader.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).format(end)
+  const all = Object.values(corpus.desks || {}).flat()
+  const counts = {
+    events: corpus.rankedEvents ?? all.length,
+    voices: corpus.rankedVoices ?? new Set(all.map((e) => e.pubkey)).size,
+    ...(corpus.vouchedAdded ? { vouchedEvents: corpus.vouchedAdded, totalEvents: all.length } : {}),
+  }
   return {
     reader, date, dateline, code: corpus.code,
     readerLabel: reader.name || corpus.profiles?.[corpus.observer]?.name || reader.npub,
     window: { since: new Date(corpus.since * 1000).toISOString(), until: end.toISOString() },
     windowStamp: `24h to ${clock}`,
     asOfStamp: `As of ${clock}`,
-    counts: {
-      events: Object.values(corpus.desks || {}).flat().length,
-      voices: new Set(Object.values(corpus.desks || {}).flat().map((e) => e.pubkey)).size,
-    },
+    counts,
   }
 }
 
@@ -67,6 +70,12 @@ function filesFor (date, code) {
 
 function matchesReader (record, reader, relay) {
   return record.observer === toHex(reader.npub) && record.relay === relay
+}
+
+function matchesVouched (corpus, reader) {
+  const expected = (reader.vouched || []).filter((npub) => npub !== reader.npub)
+  const actual = Array.isArray(corpus.vouched) ? corpus.vouched : []
+  return expected.length === actual.length && expected.every((npub, i) => actual[i] === npub)
 }
 
 export async function prepare ({ reader, relay = DEFAULT_RELAY, out = 'editions' }, run = runScript) {
@@ -90,10 +99,11 @@ export async function prepare ({ reader, relay = DEFAULT_RELAY, out = 'editions'
   const pullCode = await run('corpus.mjs', [reader.npub, '--relay', relay, '--floor', String(DEFAULT_TRUST_FLOOR), ...vouchArgs, '--out', corpusPath], { stdout: join(directory, 'digest.md') })
   if (pullCode !== 0) throw failed(`Corpus pull failed. Reports: ${directory}`, pullCode || 3)
   const corpus = json(corpusPath)
-  if (!matchesReader(corpus, reader, relay) || corpus.floor !== DEFAULT_TRUST_FLOOR
+  if (!matchesReader(corpus, reader, relay) || !matchesVouched(corpus, reader)
+      || corpus.floor !== DEFAULT_TRUST_FLOOR
       || !Number.isInteger(corpus.until) || !Number.isInteger(corpus.since)
       || corpus.until - corpus.since !== WINDOW_SECONDS || !/^[0-9A-F]{6}$/.test(corpus.code)) {
-    throw failed(`Corpus does not match this reader, relay, floor, or 24-hour window. Reports: ${directory}`)
+    throw failed(`Corpus does not match this reader, relay, floor, vouch list, or 24-hour window. Reports: ${directory}`)
   }
   const writer = writerMetadata(corpus, reader)
   const files = filesFor(writer.date, corpus.code)
@@ -123,7 +133,8 @@ export function loadRun (path) {
   const corpus = json(corpusPath)
   const readiness = json(join(directory, files.readiness))
   if (readiness.ready !== true || readiness.state !== 'ready' || !matchesReader(readiness, reader, manifest.relay)
-      || !matchesReader(corpus, reader, manifest.relay) || corpus.floor !== DEFAULT_TRUST_FLOOR
+      || !matchesReader(corpus, reader, manifest.relay) || !matchesVouched(corpus, reader)
+      || corpus.floor !== DEFAULT_TRUST_FLOOR
       || manifest.floor !== corpus.floor || manifest.code !== corpus.code
       || manifest.since !== corpus.since || manifest.until !== corpus.until || corpus.until - corpus.since !== WINDOW_SECONDS
       || writerMetadata(corpus, reader).date !== manifest.date) {

@@ -132,10 +132,12 @@ export function vouchedFilterFor (kinds, since, until, authors, limit = 200) {
 }
 
 /**
- * Merge vouched authors' events into their matching desks, deduplicating by
- * event id and preserving newest-first order for digest trimming.
+ * Merge vouched authors' events into their matching desks, verifying that each
+ * event actually belongs to an explicitly vouched pubkey, deduplicating by
+ * event id, and preserving newest-first order for digest trimming.
  */
-export function mergeVouched (desks, observerHex, events) {
+export function mergeVouched (desks, observerHex, vouchedHexes, events) {
+  const allowed = new Set(vouchedHexes)
   const byKind = new Map()
   for (const desk of DESKS) {
     for (const kind of desk.kinds) byKind.set(kind, desk)
@@ -145,6 +147,7 @@ export function mergeVouched (desks, observerHex, events) {
   )
   let added = 0
   for (const event of events) {
+    if (!allowed.has(event.pubkey)) continue
     const desk = byKind.get(event.kind)
     if (!desk) continue
     if (belongs(desk, observerHex, [event]).length === 0) continue
@@ -369,7 +372,8 @@ export function digest (corpus, budget = DEFAULT_DIGEST_BUDGET) {
   p('## Instrument')
   p('')
   p(`The same window read WITHOUT the lens returned ${corpus.control.length} notes.`)
-  p(`Of those, ${corpus.overlap} also appear in the ${corpus.desks.notes?.length || 0} ranked notes.`)
+  const rankedNoteCount = corpus.rankedNotes ?? (corpus.desks.notes?.length || 0)
+  p(`Of those, ${corpus.overlap} also appear in the ${rankedNoteCount} ranked notes.`)
   p('That overlap is the measurement: a low number means the lens is doing the work.')
   p('Do not cite a source in this panel. The overlap is a count, not a story, and the control run is not quotable.')
   p('')
@@ -478,20 +482,32 @@ async function main () {
     else desks[result.key] = result.events
   }
 
-  // Compute Instrument overlap against the WoT-ranked notes BEFORE merging
-  // manually vouched authors, so the lens measurement stays honest.
+  // Compute Instrument overlap and lens counts against the WoT-ranked desks
+  // BEFORE merging manually vouched authors, so both the Instrument panel and
+  // the dateline's "events through your lens" count stay honest.
+  const rankedAll = Object.values(desks).flat()
+  const rankedEvents = rankedAll.length
+  const rankedVoices = new Set(rankedAll.map((e) => e.pubkey)).size
+  const rankedNotes = (desks.notes || []).length
   const rankedNoteIds = new Set((desks.notes || []).map((e) => e.id))
   const overlap = control.filter((e) => rankedNoteIds.has(e.id)).length
 
+  let vouchedAdded = 0
   if (vouchedHexes.length > 0) {
-    const allKinds = DESKS.flatMap((d) => d.kinds)
-    const { events: vouchedEvents } = await req(
-      relay,
-      vouchedFilterFor(allKinds, since, until, vouchedHexes, Math.min(400, Math.max(100, vouchedHexes.length * 40))),
-      { idleMs: 25_000, label: 'vouched' },
-    )
-    const added = mergeVouched(desks, observerHex, vouchedEvents)
-    process.stderr.write(`  Merged ${added} event(s) from ${vouchedHexes.length} vouched author(s).\n`)
+    // Pull per-author and per-desk so notes cannot crowd out long-form,
+    // calendar, video, or other desks, and one prolific vouched author cannot
+    // crowd out another.
+    const queries = vouchedHexes.flatMap((author) => DESKS.map((desk) => ({ author, desk })))
+    const vouchedEvents = (await pool(queries, 5, async ({ author, desk }) => {
+      const { events } = await req(
+        relay,
+        vouchedFilterFor(desk.kinds, since, until, [author], desk.limit),
+        { idleMs: 25_000, label: `vouched:${desk.key}` },
+      )
+      return events
+    })).flat()
+    vouchedAdded = mergeVouched(desks, observerHex, vouchedHexes, vouchedEvents)
+    process.stderr.write(`  Merged ${vouchedAdded} event(s) from ${vouchedHexes.length} vouched author(s).\n`)
   }
 
   // Bylines. One REQ for every author we are about to print.
@@ -537,7 +553,7 @@ async function main () {
     observerNpub: toNpub(observerHex),
     relay,
     floor,
-    ...(vouchedNpubs.length > 0 ? { vouched: vouchedNpubs } : {}),
+    ...(vouchedNpubs.length > 0 ? { vouched: vouchedNpubs, vouchedAdded, rankedNotes, rankedEvents, rankedVoices } : {}),
     since,
     until,
     code,
