@@ -321,7 +321,8 @@ function body (event, cap) {
  * that quietly drops half the long-form reads as a quiet day for long-form —
  * and a thin, honest paper is supposed to mean a quiet day.
  */
-export function fit (desks, budget = DEFAULT_DIGEST_BUDGET) {
+export function fit (desks, budget = DEFAULT_DIGEST_BUDGET, pinnedPubkeys = new Set()) {
+  const pinned = pinnedPubkeys instanceof Set ? pinnedPubkeys : new Set(pinnedPubkeys)
   const cost = (key, events) => events.reduce((n, e) => n + Math.min((e.content || '').length, EXCERPT[key] ?? DEFAULT_EXCERPT) + 120, 0)
   const kept = Object.fromEntries(Object.entries(desks).map(([k, v]) => [k, [...v]]))
   const trimmed = {}
@@ -329,13 +330,22 @@ export function fit (desks, budget = DEFAULT_DIGEST_BUDGET) {
 
   while (total > budget) {
     // The desk costing the most gives up its tail first: the desks are
-    // delivered newest-first, so what goes is the oldest of the biggest.
-    const trimmable = Object.entries(kept).filter(([k, v]) => v.length > (FLOOR[k] ?? DEFAULT_FLOOR))
+    // delivered newest-first, so what goes is the oldest unpinned events of
+    // the biggest desk. Vouched authors stay pinned so an explicit vouch
+    // cannot vanish from the digest on a busy day.
+    const trimmable = Object.entries(kept).filter(([k, v]) =>
+      v.length > (FLOOR[k] ?? DEFAULT_FLOOR) && v.some((e) => !pinned.has(e.pubkey)))
     if (trimmable.length === 0) break
     const [key] = trimmable.sort((a, b) => cost(b[0], b[1]) - cost(a[0], a[1]))[0]
     const floor = FLOOR[key] ?? DEFAULT_FLOOR
-    const drop = Math.min(Math.max(1, Math.ceil(kept[key].length * 0.1)), kept[key].length - floor)
-    kept[key] = kept[key].slice(0, -drop)
+    const list = kept[key]
+    const unpinnedIndices = []
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (!pinned.has(list[i].pubkey)) unpinnedIndices.push(i)
+    }
+    const drop = Math.min(Math.max(1, Math.ceil(list.length * 0.1)), list.length - floor, unpinnedIndices.length)
+    const dropSet = new Set(unpinnedIndices.slice(0, drop))
+    kept[key] = list.filter((_, i) => !dropSet.has(i))
     trimmed[key] = (trimmed[key] || 0) + drop
     total = Object.entries(kept).reduce((n, [k, v]) => n + cost(k, v), 0)
   }
@@ -343,7 +353,11 @@ export function fit (desks, budget = DEFAULT_DIGEST_BUDGET) {
 }
 
 export function digest (corpus, budget = DEFAULT_DIGEST_BUDGET) {
-  const { kept, trimmed } = fit(corpus.desks, budget)
+  const pinned = new Set()
+  for (const npub of corpus.vouched || []) {
+    try { pinned.add(toHex(npub)) } catch { /* synthetic fixture */ }
+  }
+  const { kept, trimmed } = fit(corpus.desks, budget, pinned)
   const { byId } = sourceIndex(corpus)
   const source = (id) => {
     const alias = byId.get(String(id || '').toLowerCase())

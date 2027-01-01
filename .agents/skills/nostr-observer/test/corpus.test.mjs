@@ -184,3 +184,28 @@ test('digest Instrument line uses pre-merge rankedNotes count rather than inflat
   })
   assert.match(text, /Of those, 1 also appear in the 1 ranked notes\./)
 })
+
+test('fit and digest keep older vouched posts when trimming a busy day', async () => {
+  const { fit, digest } = await import('../scripts/corpus.mjs')
+  const { toNpub } = await import('../scripts/nostr.mjs')
+  const VOUCHED = 'dd'.repeat(32)
+  const notes = Array.from({ length: 400 }, (_, i) => ({
+    id: String(i).padStart(64, '0'),
+    pubkey: i === 399 ? VOUCHED : SOMEBODY,
+    kind: 1,
+    created_at: 1_786_900_000 - i,
+    content: i === 399 ? 'Important vouched launch post.' : 'x'.repeat(600),
+    tags: [],
+  }))
+  const { kept, trimmed } = fit({ notes }, 200_000, new Set([VOUCHED]))
+  assert.ok(trimmed.notes > 0, 'notes should be trimmed under budget')
+  assert.ok(kept.notes.some((e) => e.pubkey === VOUCHED), 'oldest vouched post must survive trimming')
+
+  const text = digest({
+    observerNpub: toNpub(OBSERVER), relay: 'wss://test.example', floor: 20,
+    vouched: [toNpub(VOUCHED)], vouchedAdded: 1, rankedNotes: 399, rankedEvents: 399, rankedVoices: 1,
+    since: SINCE, until: UNTIL, code: 'ABC123',
+    desks: { notes }, control: [], overlap: 0, profiles: {}, art: [],
+  }, 200_000)
+  assert.match(text, /Important vouched launch post\./)
+})
