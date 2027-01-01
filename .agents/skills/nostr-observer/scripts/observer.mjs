@@ -44,16 +44,19 @@ export function writerMetadata (corpus, reader) {
   const date = `${part('year')}-${part('month')}-${part('day')}`
   const dateline = new Intl.DateTimeFormat('en-US', { timeZone: reader.timezone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(end)
   const clock = new Intl.DateTimeFormat('en-US', { timeZone: reader.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).format(end)
+  const all = Object.values(corpus.desks || {}).flat()
+  const counts = {
+    events: corpus.rankedEvents ?? all.length,
+    voices: corpus.rankedVoices ?? new Set(all.map((e) => e.pubkey)).size,
+    ...(corpus.vouchedAdded ? { vouchedEvents: corpus.vouchedAdded, totalEvents: all.length } : {}),
+  }
   return {
     reader, date, dateline, code: corpus.code,
     readerLabel: reader.name || corpus.profiles?.[corpus.observer]?.name || reader.npub,
     window: { since: new Date(corpus.since * 1000).toISOString(), until: end.toISOString() },
     windowStamp: `24h to ${clock}`,
     asOfStamp: `As of ${clock}`,
-    counts: {
-      events: Object.values(corpus.desks || {}).flat().length,
-      voices: new Set(Object.values(corpus.desks || {}).flat().map((e) => e.pubkey)).size,
-    },
+    counts,
   }
 }
 
@@ -67,6 +70,12 @@ function filesFor (date, code) {
 
 function matchesReader (record, reader, relay) {
   return record.observer === toHex(reader.npub) && record.relay === relay
+}
+
+function matchesVouched (corpus, reader) {
+  const expected = (reader.vouched || []).filter((npub) => npub !== reader.npub)
+  const actual = Array.isArray(corpus.vouched) ? corpus.vouched : []
+  return expected.length === actual.length && expected.every((npub, i) => actual[i] === npub)
 }
 
 export async function prepare ({ reader, relay = DEFAULT_RELAY, out = 'editions' }, run = runScript) {
@@ -86,13 +95,15 @@ export async function prepare ({ reader, relay = DEFAULT_RELAY, out = 'editions'
   }
 
   const corpusPath = join(directory, 'corpus.json')
-  const pullCode = await run('corpus.mjs', [reader.npub, '--relay', relay, '--floor', String(DEFAULT_TRUST_FLOOR), '--out', corpusPath], { stdout: join(directory, 'digest.md') })
+  const vouchArgs = (reader.vouched || []).flatMap((npub) => ['--vouch', npub])
+  const pullCode = await run('corpus.mjs', [reader.npub, '--relay', relay, '--floor', String(DEFAULT_TRUST_FLOOR), ...vouchArgs, '--out', corpusPath], { stdout: join(directory, 'digest.md') })
   if (pullCode !== 0) throw failed(`Corpus pull failed. Reports: ${directory}`, pullCode || 3)
   const corpus = json(corpusPath)
-  if (!matchesReader(corpus, reader, relay) || corpus.floor !== DEFAULT_TRUST_FLOOR
+  if (!matchesReader(corpus, reader, relay) || !matchesVouched(corpus, reader)
+      || corpus.floor !== DEFAULT_TRUST_FLOOR
       || !Number.isInteger(corpus.until) || !Number.isInteger(corpus.since)
       || corpus.until - corpus.since !== WINDOW_SECONDS || !/^[0-9A-F]{6}$/.test(corpus.code)) {
-    throw failed(`Corpus does not match this reader, relay, floor, or 24-hour window. Reports: ${directory}`)
+    throw failed(`Corpus does not match this reader, relay, floor, vouch list, or 24-hour window. Reports: ${directory}`)
   }
   const writer = writerMetadata(corpus, reader)
   const files = filesFor(writer.date, corpus.code)
@@ -122,7 +133,8 @@ export function loadRun (path) {
   const corpus = json(corpusPath)
   const readiness = json(join(directory, files.readiness))
   if (readiness.ready !== true || readiness.state !== 'ready' || !matchesReader(readiness, reader, manifest.relay)
-      || !matchesReader(corpus, reader, manifest.relay) || corpus.floor !== DEFAULT_TRUST_FLOOR
+      || !matchesReader(corpus, reader, manifest.relay) || !matchesVouched(corpus, reader)
+      || corpus.floor !== DEFAULT_TRUST_FLOOR
       || manifest.floor !== corpus.floor || manifest.code !== corpus.code
       || manifest.since !== corpus.since || manifest.until !== corpus.until || corpus.until - corpus.since !== WINDOW_SECONDS
       || writerMetadata(corpus, reader).date !== manifest.date) {
@@ -175,9 +187,9 @@ export function selectedSources (path, aliases) {
 }
 
 const HELP = `Usage: node observer.mjs <command>
-  profile set --npub npub1… [--timezone America/Chicago] [--name Reader] [--profile path]
+  profile set --npub npub1… [--timezone America/Chicago] [--name Reader] [--vouch npub1…] [--profile path]
   profile show [--profile path]
-  prepare [--npub npub1…] [--timezone UTC] [--relay wss://…] [--out editions] [--profile path]
+  prepare [--npub npub1…] [--timezone UTC] [--relay wss://…] [--vouch npub1…] [--out editions] [--profile path]
   sources s42 [s57 …] --run /absolute/path/to/run.json
   finish --run /absolute/path/to/run.json
 
@@ -191,19 +203,22 @@ async function main () {
   if (args.length === 0 || args[0] === '--help') { console.log(HELP); return }
   const command = args.shift()
   const action = command === 'profile' ? args.shift() : null
-  const allowed = command === 'prepare' ? ['npub', 'timezone', 'relay', 'out', 'profile']
-    : command === 'profile' && action === 'set' ? ['npub', 'timezone', 'name', 'profile']
+  const allowed = command === 'prepare' ? ['npub', 'timezone', 'relay', 'out', 'profile', 'vouch']
+    : command === 'profile' && action === 'set' ? ['npub', 'timezone', 'name', 'profile', 'vouch']
       : command === 'profile' && action === 'show' ? ['profile']
         : ['finish', 'sources'].includes(command) ? ['run'] : null
   if (!allowed) throw new Error(HELP)
-  const { values, positionals } = parseArgs({ args, options: Object.fromEntries(allowed.map((name) => [name, { type: 'string' }])), allowPositionals: command === 'sources' })
+  const options = Object.fromEntries(allowed.map((name) => [name, { type: 'string', ...(name === 'vouch' ? { multiple: true } : {}) }]))
+  const { values, positionals } = parseArgs({ args, options, allowPositionals: command === 'sources' })
   const savedPath = resolve(values.profile || profilePath())
   if (command === 'profile') {
-    const profile = action === 'set' ? saveProfile(savedPath, values) : loadProfile(savedPath)
+    const profile = action === 'set'
+      ? saveProfile(savedPath, { ...values, ...(values.vouch ? { vouched: values.vouch } : {}) })
+      : loadProfile(savedPath)
     if (!profile) throw new Error(`No saved reader at ${savedPath}. Use profile set with an explicitly chosen npub.`)
     console.log(JSON.stringify({ path: savedPath, ...profile }, null, 2))
   } else if (command === 'prepare') {
-    const reader = selectReader(loadProfile(savedPath), { npub: values.npub, timezone: values.timezone })
+    const reader = selectReader(loadProfile(savedPath), { npub: values.npub, timezone: values.timezone, vouched: values.vouch })
     const { manifestPath, directory, manifest } = await prepare({ reader, relay: values.relay, out: values.out })
     console.log(JSON.stringify({ run: manifestPath, reader: reader.npub, timezone: reader.timezone,
       read: [join(directory, manifest.files.writer), join(directory, manifest.files.digest)],

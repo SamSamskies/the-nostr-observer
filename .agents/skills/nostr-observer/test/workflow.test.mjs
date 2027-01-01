@@ -75,6 +75,16 @@ test('reader overrides never transfer a saved name to a different identity or al
   assert.equal(selectReader(saved, { npub: NPUB.toUpperCase() }).name, 'Reader')
 })
 
+test('profile vouched authors are canonicalized, deduplicated, and never transferred across identities', (t) => {
+  const path = profilePath(temporary(t))
+  const vouchedNpub = toNpub(AUTHOR)
+  const saved = saveProfile(path, { npub: NPUB, timezone: 'America/Chicago', vouched: [vouchedNpub.toUpperCase(), vouchedNpub] })
+  assert.deepEqual(loadProfile(path).vouched, [vouchedNpub])
+  assert.deepEqual(selectReader(saved, { timezone: 'UTC' }).vouched, [vouchedNpub])
+  assert.equal(selectReader(saved, { npub: toNpub(SERVICE) }).vouched, undefined)
+  assert.throws(() => readerProfile({ npub: NPUB, vouched: ['nsec1abc'] }), /Invalid vouched author/)
+})
+
 test('a corrupt or unsupported saved profile is refused rather than silently choosing a reader', (t) => {
   const path = join(temporary(t), 'reader.json')
   writeFileSync(path, 'not json')
@@ -92,6 +102,18 @@ test('writer metadata uses the reader date across UTC midnight and computes coun
   assert.equal(writer.readerLabel, 'Reader')
   assert.deepEqual(writer.counts, { events: 1, voices: 1 })
   assert.equal(writerMetadata(fixtureCorpus(), { ...READER, name: 'Chosen name' }).readerLabel, 'Chosen name')
+
+  // Vouched events do not inflate the "events through your lens" count.
+  const withVouched = {
+    ...fixtureCorpus(),
+    vouched: [toNpub(SERVICE)],
+    vouchedAdded: 1,
+    rankedNotes: 1,
+    rankedEvents: 1,
+    rankedVoices: 1,
+    desks: { notes: [event('11'.repeat(32), { pubkey: AUTHOR }), event('33'.repeat(32), { pubkey: SERVICE })] },
+  }
+  assert.deepEqual(writerMetadata(withVouched, READER).counts, { events: 1, voices: 1, vouchedEvents: 1, totalEvents: 2 })
 })
 
 test('writer clock labels distinguish both occurrences of the DST hour', () => {
@@ -141,6 +163,24 @@ test('prepared run retrieves selected full ranked sources without including cont
   assert.equal(source.event.sig, undefined)
   assert.throws(() => selectedSources(manifestPath, ['s2']), /Unknown ranked source/)
   assert.equal(json(join(directory, 'writer.json')).date, '2026-10-06')
+})
+
+test('prepare and loadRun refuse a corpus whose vouched list does not match the reader', async (t) => {
+  const corpus = fixtureCorpus()
+  const vouchedReader = readerProfile({ npub: NPUB, timezone: 'America/Chicago', vouched: [toNpub(SERVICE)] })
+  await assert.rejects(
+    prepare({ reader: vouchedReader, relay: corpus.relay, out: temporary(t) }, async (script, args, options) => {
+      if (script === 'readiness.mjs') writeJson(args.at(-1), { ready: true, state: 'ready', observer: OBSERVER, relay: corpus.relay })
+      else { writeJson(args.at(-1), corpus); writeFileSync(options.stdout, 'digest') }
+      return 0
+    }),
+    /vouch list/,
+  )
+
+  const { manifestPath } = await savedRun(t)
+  const manifest = json(manifestPath)
+  writeJson(manifestPath, { ...manifest, reader: vouchedReader })
+  assert.throws(() => loadRun(manifestPath), /Run provenance does not match/)
 })
 
 test('changed corpus and redirected manifest file paths are refused', async (t) => {
