@@ -86,7 +86,8 @@ export async function prepare ({ reader, relay = DEFAULT_RELAY, out = 'editions'
   }
 
   const corpusPath = join(directory, 'corpus.json')
-  const pullCode = await run('corpus.mjs', [reader.npub, '--relay', relay, '--floor', String(DEFAULT_TRUST_FLOOR), '--out', corpusPath], { stdout: join(directory, 'digest.md') })
+  const vouchArgs = (reader.vouched || []).flatMap((npub) => ['--vouch', npub])
+  const pullCode = await run('corpus.mjs', [reader.npub, '--relay', relay, '--floor', String(DEFAULT_TRUST_FLOOR), ...vouchArgs, '--out', corpusPath], { stdout: join(directory, 'digest.md') })
   if (pullCode !== 0) throw failed(`Corpus pull failed. Reports: ${directory}`, pullCode || 3)
   const corpus = json(corpusPath)
   if (!matchesReader(corpus, reader, relay) || corpus.floor !== DEFAULT_TRUST_FLOOR
@@ -175,9 +176,9 @@ export function selectedSources (path, aliases) {
 }
 
 const HELP = `Usage: node observer.mjs <command>
-  profile set --npub npub1… [--timezone America/Chicago] [--name Reader] [--profile path]
+  profile set --npub npub1… [--timezone America/Chicago] [--name Reader] [--vouch npub1…] [--profile path]
   profile show [--profile path]
-  prepare [--npub npub1…] [--timezone UTC] [--relay wss://…] [--out editions] [--profile path]
+  prepare [--npub npub1…] [--timezone UTC] [--relay wss://…] [--vouch npub1…] [--out editions] [--profile path]
   sources s42 [s57 …] --run /absolute/path/to/run.json
   finish --run /absolute/path/to/run.json
 
@@ -191,19 +192,22 @@ async function main () {
   if (args.length === 0 || args[0] === '--help') { console.log(HELP); return }
   const command = args.shift()
   const action = command === 'profile' ? args.shift() : null
-  const allowed = command === 'prepare' ? ['npub', 'timezone', 'relay', 'out', 'profile']
-    : command === 'profile' && action === 'set' ? ['npub', 'timezone', 'name', 'profile']
+  const allowed = command === 'prepare' ? ['npub', 'timezone', 'relay', 'out', 'profile', 'vouch']
+    : command === 'profile' && action === 'set' ? ['npub', 'timezone', 'name', 'profile', 'vouch']
       : command === 'profile' && action === 'show' ? ['profile']
         : ['finish', 'sources'].includes(command) ? ['run'] : null
   if (!allowed) throw new Error(HELP)
-  const { values, positionals } = parseArgs({ args, options: Object.fromEntries(allowed.map((name) => [name, { type: 'string' }])), allowPositionals: command === 'sources' })
+  const options = Object.fromEntries(allowed.map((name) => [name, { type: 'string', ...(name === 'vouch' ? { multiple: true } : {}) }]))
+  const { values, positionals } = parseArgs({ args, options, allowPositionals: command === 'sources' })
   const savedPath = resolve(values.profile || profilePath())
   if (command === 'profile') {
-    const profile = action === 'set' ? saveProfile(savedPath, values) : loadProfile(savedPath)
+    const profile = action === 'set'
+      ? saveProfile(savedPath, { ...values, ...(values.vouch ? { vouched: values.vouch } : {}) })
+      : loadProfile(savedPath)
     if (!profile) throw new Error(`No saved reader at ${savedPath}. Use profile set with an explicitly chosen npub.`)
     console.log(JSON.stringify({ path: savedPath, ...profile }, null, 2))
   } else if (command === 'prepare') {
-    const reader = selectReader(loadProfile(savedPath), { npub: values.npub, timezone: values.timezone })
+    const reader = selectReader(loadProfile(savedPath), { npub: values.npub, timezone: values.timezone, vouched: values.vouch })
     const { manifestPath, directory, manifest } = await prepare({ reader, relay: values.relay, out: values.out })
     console.log(JSON.stringify({ run: manifestPath, reader: reader.npub, timezone: reader.timezone,
       read: [join(directory, manifest.files.writer), join(directory, manifest.files.digest)],

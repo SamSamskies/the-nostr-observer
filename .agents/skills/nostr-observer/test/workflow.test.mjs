@@ -75,6 +75,16 @@ test('reader overrides never transfer a saved name to a different identity or al
   assert.equal(selectReader(saved, { npub: NPUB.toUpperCase() }).name, 'Reader')
 })
 
+test('profile vouched authors are canonicalized, deduplicated, and never transferred across identities', (t) => {
+  const path = profilePath(temporary(t))
+  const vouchedNpub = toNpub(AUTHOR)
+  const saved = saveProfile(path, { npub: NPUB, timezone: 'America/Chicago', vouched: [vouchedNpub.toUpperCase(), vouchedNpub] })
+  assert.deepEqual(loadProfile(path).vouched, [vouchedNpub])
+  assert.deepEqual(selectReader(saved, { timezone: 'UTC' }).vouched, [vouchedNpub])
+  assert.equal(selectReader(saved, { npub: toNpub(SERVICE) }).vouched, undefined)
+  assert.throws(() => readerProfile({ npub: NPUB, vouched: ['nsec1abc'] }), /Invalid vouched author/)
+})
+
 test('a corrupt or unsupported saved profile is refused rather than silently choosing a reader', (t) => {
   const path = join(temporary(t), 'reader.json')
   writeFileSync(path, 'not json')

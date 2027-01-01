@@ -6,7 +6,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DESKS, DEFAULT_TRUST_FLOOR, filterFor, belongs, parseImeta, shortlist } from '../scripts/corpus.mjs'
+import { DESKS, DEFAULT_TRUST_FLOOR, filterFor, vouchedFilterFor, mergeVouched, belongs, parseImeta, shortlist } from '../scripts/corpus.mjs'
 
 const OBSERVER = 'aa'.repeat(32)
 const SOMEBODY = 'bb'.repeat(32)
@@ -144,4 +144,29 @@ test('a quiet day is never trimmed', async () => {
   const { fit } = await import('../scripts/corpus.mjs')
   const quiet = { notes: Array.from({ length: 30 }, (_, i) => ({ id: String(i).padStart(64, '0'), pubkey: 'a', content: 'short', tags: [] })) }
   assert.deepEqual(fit(quiet).trimmed, {})
+})
+
+test('vouched filter scopes to authors in the same window with include:spam', () => {
+  const filter = vouchedFilterFor([1, 30023], SINCE, UNTIL, [SOMEBODY], 100)
+  assert.deepEqual(filter, { kinds: [1, 30023], since: SINCE, until: UNTIL, authors: [SOMEBODY], limit: 100, search: 'include:spam' })
+})
+
+test('mergeVouched routes by kind, deduplicates, drops reader own posts, and sorts newest first', () => {
+  const desks = {
+    notes: [{ id: '1', kind: 1, pubkey: SOMEBODY, created_at: 100, tags: [] }],
+    articles: [],
+    live: [],
+  }
+  const incoming = [
+    { id: '1', kind: 1, pubkey: SOMEBODY, created_at: 100, tags: [] },
+    { id: '2', kind: 1, pubkey: SOMEBODY, created_at: 200, tags: [] },
+    { id: '3', kind: 1, pubkey: OBSERVER, created_at: 300, tags: [] },
+    { id: '4', kind: 30023, pubkey: SOMEBODY, created_at: 150, tags: [] },
+    { id: '5', kind: 30311, pubkey: SOMEBODY, created_at: 160, tags: [['status', 'ended']] },
+  ]
+  const added = mergeVouched(desks, OBSERVER, incoming)
+  assert.equal(added, 2)
+  assert.deepEqual(desks.notes.map((e) => e.id), ['2', '1'])
+  assert.deepEqual(desks.articles.map((e) => e.id), ['4'])
+  assert.deepEqual(desks.live, [])
 })

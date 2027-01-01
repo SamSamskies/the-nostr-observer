@@ -32,8 +32,12 @@ When the user asks to remember their reader, save their chosen npub and timezone
 (an IANA zone, default UTC), and optionally their chosen display name:
 
 ```bash
-node <absolute-skill>/scripts/observer.mjs profile set --npub <chosen-npub> --timezone <zone>
+node <absolute-skill>/scripts/observer.mjs profile set --npub <chosen-npub> --timezone <zone> [--vouch <npub>]
 ```
+
+Repeatable `--vouch <npub>` saves authors whose posts should always be pulled
+into the 24-hour desks even when high-rank accounts crowd them out of the
+top-400 cutoff. It never alters the anonymous control run or Instrument overlap.
 
 `--npub` on prepare overrides the saved reader for one run; it does not change
 the saved default. Any explicitly chosen reader is valid, including someone
@@ -45,8 +49,8 @@ other than the person at the keyboard.
 node <absolute-skill>/scripts/observer.mjs prepare
 ```
 
-For a one-off reader add `--npub <chosen-npub>`; optionally add `--timezone <zone>`
-or `--relay wss://…`. Output defaults to `editions/` in the working directory;
+For a one-off reader add `--npub <chosen-npub>`; optionally add `--timezone <zone>`,
+`--relay wss://…`, or repeatable `--vouch <npub>`. Output defaults to `editions/` in the working directory;
 `--out` selects another output root. `--profile` selects a different saved profile.
 
 **Exit 0 means preparation succeeded. Anything else means stop.** Show the chain
