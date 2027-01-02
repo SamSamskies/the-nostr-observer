@@ -6,7 +6,14 @@
     <description>The editions of The Nostr Observer that went to press.</description>
     <language>en</language>
     <atom:link href="https://thenostrobserver.vercel.app/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Alby Infrastructure Breach Drains Cloud Hubs, Sends Self-Hosters Scrambling</title>
+      <link>https://thenostrobserver.vercel.app/observer-2027-01-02-25C55C.html</link>
+      <guid isPermaLink="true">https://thenostrobserver.vercel.app/observer-2027-01-02-25C55C.html</guid>
+      <pubDate>Sat, 02 Jan 2027 12:00:00 GMT</pubDate>
+      <description>Attackers hit hosted Alby Cloud nodes on New Year’s Day, forcing a systemwide shutdown and sparking a rapid weekend exodus to invoice-only receivers and personal nodes.</description>
+    </item>
     <item>
       <title>Alex Gleason Unveils the Ankh Protocol as a “Spiritual Successor to Nostr”</title>
       <link>https://thenostrobserver.vercel.app/observer-2027-01-01-DD7E99.html</link>
